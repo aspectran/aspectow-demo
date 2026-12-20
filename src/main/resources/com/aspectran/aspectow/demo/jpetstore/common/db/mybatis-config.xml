@@ -43,8 +43,4 @@
 <!--        <property name="Oracle" value="oracle"/>-->
 <!--    </databaseIdProvider>-->
 
-    <mappers>
-        <package name="com/aspectran/aspectow/demo/jpetstore/common/db/mapper"/>
-    </mappers>
-
 </configuration>

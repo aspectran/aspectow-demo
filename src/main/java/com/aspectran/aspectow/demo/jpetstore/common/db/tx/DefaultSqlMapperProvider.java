@@ -18,42 +18,15 @@ package com.aspectran.aspectow.demo.jpetstore.common.db.tx;
 import com.aspectran.core.component.bean.annotation.Autowired;
 import com.aspectran.core.component.bean.annotation.Bean;
 import com.aspectran.core.component.bean.annotation.Component;
-import com.aspectran.mybatis.SqlMapperProvider;
-import org.apache.ibatis.session.SqlSession;
+import com.aspectran.mybatis.MultiExecutorSqlMapperProvider;
 
 @Component
 @Bean(lazyDestroy = true)
-public class DefaultSqlMapperProvider implements SqlMapperProvider {
-
-    private final SqlSession simpleSqlSession;
-
-    private final SqlSession batchSqlSession;
-
-    private final SqlSession reuseSqlSession;
+public class DefaultSqlMapperProvider extends MultiExecutorSqlMapperProvider {
 
     @Autowired
-    public DefaultSqlMapperProvider(
-            SimpleSqlSession simpleSqlSession,
-            BatchSqlSession batchSqlSession,
-            ReuseSqlSession reuseSqlSession) {
-        this.simpleSqlSession = simpleSqlSession;
-        this.batchSqlSession = batchSqlSession;
-        this.reuseSqlSession = reuseSqlSession;
-    }
-
-    @Override
-    public SqlSession getSimpleSqlSession() {
-        return simpleSqlSession;
-    }
-
-    @Override
-    public SqlSession getBatchSqlSession() {
-        return batchSqlSession;
-    }
-
-    @Override
-    public SqlSession getReuseSqlSession() {
-        return reuseSqlSession;
+    public DefaultSqlMapperProvider(SimpleSqlSession simpleSqlSession) {
+        super(simpleSqlSession);
     }
 
 }

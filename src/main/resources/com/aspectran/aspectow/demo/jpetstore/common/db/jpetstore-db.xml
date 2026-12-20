@@ -44,14 +44,29 @@
         <description>
             FactoryBean that creates a MyBatis SqlSessionFactory using default MyBatis Configuration.
         </description>
-        <property name="configLocation" value="classpath:com/aspectran/aspectow/demo/jpetstore/common/db/mybatis-config.xml"/>
-        <property name="environment">
-            <bean class="org.apache.ibatis.mapping.Environment">
-                <argument>default</argument>
-                <argument>
-                    <bean class="org.apache.ibatis.transaction.jdbc.JdbcTransactionFactory"/>
-                </argument>
-                <argument>#{dataSource}</argument>
+<!--        <property name="configLocation" value="classpath:com/aspectran/aspectow/demo/jpetstore/common/db/mybatis-config.xml"/>-->
+<!--        <property name="environment">-->
+<!--            <bean class="org.apache.ibatis.mapping.Environment">-->
+<!--                <argument>default</argument>-->
+<!--                <argument>-->
+<!--                    <bean class="org.apache.ibatis.transaction.jdbc.JdbcTransactionFactory"/>-->
+<!--                </argument>-->
+<!--                <argument>#{dataSource}</argument>-->
+<!--            </bean>-->
+<!--        </property>-->
+        <property name="dataSource">#{dataSource}</property>
+        <property name="environmentId">default</property>
+        <property name="configuration">
+            <bean class="org.apache.ibatis.session.Configuration">
+                <property name="cacheEnabled" valueType="boolean">true</property>
+                <property name="localCacheScope">#{class:org.apache.ibatis.session.LocalCacheScope^SESSION}</property>
+                <property name="lazyLoadingEnabled" valueType="boolean">false</property>
+                <property name="useColumnLabel" valueType="boolean">true</property>
+                <property name="useGeneratedKeys" valueType="boolean">false</property>
+                <property name="defaultExecutorType">#{class:org.apache.ibatis.session.ExecutorType^SIMPLE}</property>
+                <property name="defaultStatementTimeout" valueType="int">25000</property>
+                <property name="mapUnderscoreToCamelCase" valueType="boolean">true</property>
+                <property name="jdbcTypeForNull">#{class:org.apache.ibatis.type.JdbcType^VARCHAR}</property>
             </bean>
         </property>
         <property name="databaseIdProvider">
@@ -63,6 +78,9 @@
                     <entry name="Oracle" value="oracle"/>
                 </property>
             </bean>
+        </property>
+        <property name="mapperPackages" type="array">
+            <value>com.aspectran.aspectow.demo.jpetstore.common.db.mapper</value>
         </property>
     </bean>
 

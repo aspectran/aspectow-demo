@@ -32,8 +32,8 @@
             <item name="tow.server.workerTaskMaxThreads" valueType="int">32</item>
         </properties>
         <properties profile="stage, prod">
-            <item name="tow.server.workerIoThreads" valueType="int">8</item>
-            <item name="tow.server.workerTaskMaxThreads" valueType="int">64</item>
+            <item name="tow.server.workerIoThreads" valueType="int">2</item>
+            <item name="tow.server.workerTaskMaxThreads" valueType="int">16</item>
         </properties>
     </environment>
 

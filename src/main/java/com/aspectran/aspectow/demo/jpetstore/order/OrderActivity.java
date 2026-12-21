@@ -18,7 +18,6 @@ package com.aspectran.aspectow.demo.jpetstore.order;
 import com.aspectran.aspectow.demo.jpetstore.account.domain.Account;
 import com.aspectran.aspectow.demo.jpetstore.cart.domain.Cart;
 import com.aspectran.aspectow.demo.jpetstore.cart.service.CartService;
-import com.aspectran.aspectow.demo.jpetstore.common.pagination.PageInfo;
 import com.aspectran.aspectow.demo.jpetstore.common.validation.BeanValidator;
 import com.aspectran.aspectow.demo.jpetstore.order.domain.Order;
 import com.aspectran.aspectow.demo.jpetstore.order.service.OrderService;
@@ -32,6 +31,7 @@ import com.aspectran.core.component.bean.annotation.ParamItem;
 import com.aspectran.core.component.bean.annotation.Redirect;
 import com.aspectran.core.component.bean.annotation.Request;
 import com.aspectran.core.component.bean.annotation.RequestToPost;
+import com.aspectran.mybatis.pagination.PageQuery;
 import com.aspectran.utils.StringUtils;
 import com.aspectran.web.support.http.HttpStatusSetter;
 
@@ -72,24 +72,30 @@ public class OrderActivity {
     @Action("orderList")
     public List<Order> listOrders(Translet translet, String startDate, String endDate) {
         Account account = userSessionHolder.get().getAccount();
-        PageInfo pageInfo = PageInfo.of(translet, 10)
+        PageQuery pageQuery = PageQuery.of(translet, 10)
                 .withParam("username", account.getUsername());
         if (StringUtils.hasText(startDate)) {
             try {
                 LocalDate start = LocalDate.parse(startDate);
-                pageInfo.withParam("orderDateFrom", Timestamp.valueOf(start.atStartOfDay()));
+                pageQuery.withParam("orderDateFrom", Timestamp.valueOf(start.atStartOfDay()));
             } catch (DateTimeParseException ignored) {
             }
         }
         if (StringUtils.hasText(endDate)) {
             try {
                 LocalDate end = LocalDate.parse(endDate);
-                pageInfo.withParam("orderDateTo", Timestamp.valueOf(end.atTime(LocalTime.MAX)));
+                pageQuery.withParam("orderDateTo", Timestamp.valueOf(end.atTime(LocalTime.MAX)));
             } catch (DateTimeParseException ignored) {
             }
         }
-        translet.setAttribute("pageInfo", pageInfo);
-        return orderService.getOrdersByUsername(pageInfo);
+        List<Order> orders = orderService.getOrdersByUsername(pageQuery);
+        if (orders.isEmpty() && pageQuery.getNumber() > 1 && pageQuery.getTotalPages() > 0) {
+            pageQuery = PageQuery.of(pageQuery.getTotalPages(), pageQuery.getSize())
+                    .withParams(pageQuery.getParams());
+            orders = orderService.getOrdersByUsername(pageQuery);
+        }
+        translet.setAttribute("pageInfo", pageQuery);
+        return orders;
     }
 
     /**

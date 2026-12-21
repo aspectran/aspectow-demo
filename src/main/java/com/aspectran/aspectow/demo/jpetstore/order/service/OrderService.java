@@ -19,12 +19,12 @@ import com.aspectran.aspectow.demo.jpetstore.common.db.mapper.ItemMapper;
 import com.aspectran.aspectow.demo.jpetstore.common.db.mapper.LineItemMapper;
 import com.aspectran.aspectow.demo.jpetstore.common.db.mapper.OrderMapper;
 import com.aspectran.aspectow.demo.jpetstore.common.db.mapper.SequenceMapper;
-import com.aspectran.aspectow.demo.jpetstore.common.pagination.PageInfo;
 import com.aspectran.aspectow.demo.jpetstore.order.domain.Item;
 import com.aspectran.aspectow.demo.jpetstore.order.domain.Order;
 import com.aspectran.aspectow.demo.jpetstore.order.domain.Sequence;
 import com.aspectran.core.component.bean.annotation.Autowired;
 import com.aspectran.core.component.bean.annotation.Component;
+import com.aspectran.mybatis.pagination.PageQuery;
 import com.aspectran.mybatis.tx.SqlSessionTransactionTemplate;
 import com.aspectran.mybatis.tx.TransactionDefinition;
 import org.jspecify.annotations.NonNull;
@@ -33,7 +33,6 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Objects;
-import java.util.function.LongSupplier;
 
 /**
  * The Class OrderService.
@@ -121,14 +120,14 @@ public class OrderService {
 
     /**
      * Gets the orders by username.
-     * @param pageInfo the paging info
+     * @param pageQuery the paging query
      * @return the orders by username
      */
-    public List<Order> getOrdersByUsername(PageInfo pageInfo) {
-        List<Order> orders = orderDao.getOrdersByUsername(pageInfo);
-        LongSupplier totalSupplier = () -> orderDao.getTotalOfOrdersByUsername(pageInfo);
-        pageInfo.setTotalElements(orders.size(), totalSupplier);
-        return orders;
+    public List<Order> getOrdersByUsername(@NonNull PageQuery pageQuery) {
+        return pageQuery.fetch(
+                orderDao::getOrdersByUsername,
+                () -> orderDao.getTotalOfOrdersByUsername(pageQuery)
+        );
     }
 
     /**

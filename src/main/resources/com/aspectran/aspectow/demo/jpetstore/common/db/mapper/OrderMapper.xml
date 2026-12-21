@@ -104,7 +104,7 @@
     ORDER BY A.ORDERDATE DESC
   </select>
 
-  <select id="getTotalOfOrdersByUsername" resultType="int">
+  <select id="getTotalOfOrdersByUsername" resultType="long">
     SELECT COUNT(1)
     FROM ORDERS, ORDERSTATUS
     WHERE ORDERS.USERID = #{params.username}

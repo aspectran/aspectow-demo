@@ -16,11 +16,12 @@
 package com.aspectran.aspectow.demo.petclinic.owner;
 
 import com.aspectran.aspectow.demo.petclinic.common.db.PetclinicEntityQuery;
-import com.aspectran.aspectow.demo.petclinic.common.pagination.PageInfo;
 import com.aspectran.core.component.bean.annotation.Autowired;
 import com.aspectran.core.component.bean.annotation.Component;
 import com.aspectran.jpa.querydsl.EntityQuery;
-import com.querydsl.core.Fetchable;
+import com.aspectran.jpa.querydsl.support.QuerydslPagingSupport;
+import com.aspectran.jpa.repository.PageQuery;
+import com.querydsl.jpa.JPQLQuery;
 import org.jspecify.annotations.NonNull;
 
 import java.util.List;
@@ -65,26 +66,22 @@ public class OwnerDao {
 	 * @return a Collection of matching {@link Owner}s (or an empty Collection if none
 	 * found)
 	 */
-	public List<Owner> findByLastName(String lastName, @NonNull PageInfo pageInfo) {
+	public List<Owner> findByLastName(String lastName, @NonNull PageQuery pageQuery) {
         QOwner owner = QOwner.owner;
         QPet pet = QPet.pet;
-        List<Owner> listOwners = entityQuery
+        JPQLQuery<Owner> contentQuery = entityQuery
                 .selectDistinct(owner)
                 .from(owner)
                 .leftJoin(owner.pets, pet)
                 .where(owner.lastName.startsWith(lastName))
-                .orderBy(owner.id.desc())
-                .offset(pageInfo.getOffset())
-                .limit(pageInfo.getSize())
-                .fetch();
+                .orderBy(owner.id.desc());
 
-        Fetchable<Long> countQuery = entityQuery
+        JPQLQuery<Long> countQuery = entityQuery
                 .select(owner.count())
                 .from(owner)
                 .where(owner.lastName.startsWith(lastName));
 
-        pageInfo.setTotalElements(listOwners.size(), countQuery::fetchOne);
-        return listOwners;
+        return QuerydslPagingSupport.fetch(contentQuery, countQuery, pageQuery);
     }
 
 	/**
@@ -141,23 +138,19 @@ public class OwnerDao {
 	/**
 	 * Returns all the owners from data store.
 	 **/
-	public List<Owner> findAll(@NonNull PageInfo pageInfo) {
+	public List<Owner> findAll(@NonNull PageQuery pageQuery) {
         QOwner owner = QOwner.owner;
         QPet pet = QPet.pet;
-        List<Owner> listOwners = entityQuery
+        JPQLQuery<Owner> contentQuery = entityQuery
                 .selectFrom(owner)
                 .leftJoin(owner.pets, pet)
-                .orderBy(owner.id.desc())
-                .offset(pageInfo.getOffset())
-                .limit(pageInfo.getSize())
-                .fetch();
+                .orderBy(owner.id.desc());
 
-        Fetchable<Long> countQuery = entityQuery
+        JPQLQuery<Long> countQuery = entityQuery
                 .select(owner.count())
                 .from(owner);
 
-        pageInfo.setTotalElements(listOwners.size(), countQuery::fetchOne);
-        return listOwners;
+        return QuerydslPagingSupport.fetch(contentQuery, countQuery, pageQuery);
     }
 
 }

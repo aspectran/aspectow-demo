@@ -15,7 +15,6 @@
  */
 package com.aspectran.aspectow.demo.petclinic.vet;
 
-import com.aspectran.aspectow.demo.petclinic.common.pagination.PageInfo;
 import com.aspectran.aspectow.demo.petclinic.common.validation.DefaultValidator;
 import com.aspectran.aspectow.demo.petclinic.common.validation.ValidationResult;
 import com.aspectran.core.activity.Translet;
@@ -25,6 +24,7 @@ import com.aspectran.core.component.bean.annotation.Dispatch;
 import com.aspectran.core.component.bean.annotation.Request;
 import com.aspectran.core.component.bean.annotation.RequestToGet;
 import com.aspectran.core.component.bean.annotation.RequestToPost;
+import com.aspectran.jpa.repository.PageQuery;
 import org.jspecify.annotations.NonNull;
 
 import java.util.Collection;
@@ -54,15 +54,16 @@ public class VetController {
     @Request("/vets.html")
     @Dispatch("vets/vetList")
     public void vetList(@NonNull Translet translet, Integer specialtyId) {
-        PageInfo pageInfo = PageInfo.of(translet);
-        List<Vet> listVets = vetDao.findAll(pageInfo, specialtyId);
-        if (listVets.isEmpty() && pageInfo.getNumber() > 1) {
-            pageInfo = PageInfo.of(pageInfo.getNumber() - 1, pageInfo.getSize());
-            listVets = vetDao.findAll(pageInfo, specialtyId);
+        PageQuery pageQuery = PageQuery.of(translet, 5);
+        List<Vet> listVets = vetDao.findAll(pageQuery, specialtyId);
+        if (listVets.isEmpty() && pageQuery.getNumber() > 1) {
+            int lastPage = pageQuery.getTotalPages() > 0 ? pageQuery.getTotalPages() : pageQuery.getNumber() - 1;
+            pageQuery = PageQuery.of(lastPage, pageQuery.getSize());
+            listVets = vetDao.findAll(pageQuery, specialtyId);
         }
 
         translet.setAttribute("listVets", listVets);
-        translet.setAttribute("pageInfo", pageInfo);
+        translet.setAttribute("pageInfo", pageQuery);
         translet.setAttribute("specialties", populateSpecialties());
         translet.setAttribute("selectedSpecialtyId", specialtyId);
     }

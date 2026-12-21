@@ -15,7 +15,6 @@
  */
 package com.aspectran.aspectow.demo.petclinic.owner;
 
-import com.aspectran.aspectow.demo.petclinic.common.pagination.PageInfo;
 import com.aspectran.aspectow.demo.petclinic.common.validation.DefaultValidator;
 import com.aspectran.aspectow.demo.petclinic.common.validation.ValidationResult;
 import com.aspectran.core.activity.Translet;
@@ -25,6 +24,7 @@ import com.aspectran.core.component.bean.annotation.Dispatch;
 import com.aspectran.core.component.bean.annotation.Request;
 import com.aspectran.core.component.bean.annotation.RequestToGet;
 import com.aspectran.core.component.bean.annotation.RequestToPost;
+import com.aspectran.jpa.repository.PageQuery;
 import com.aspectran.utils.StringUtils;
 import com.aspectran.web.support.http.HttpStatusSetter;
 import org.jspecify.annotations.NonNull;
@@ -62,11 +62,12 @@ public class OwnerController {
     @Dispatch("owners/ownersList")
 	public void processFindForm(@NonNull Translet translet, String lastName) {
 		// find owners by last name
-        PageInfo pageInfo = PageInfo.of(translet);
-        List<Owner> listOwners = ownerDao.findByLastName(StringUtils.nullToEmpty(lastName), pageInfo);
-        if (listOwners.isEmpty() && pageInfo.getNumber() > 1) {
-            pageInfo = PageInfo.of(pageInfo.getNumber() - 1, pageInfo.getSize());
-            listOwners = ownerDao.findByLastName(StringUtils.nullToEmpty(lastName), pageInfo);
+        PageQuery pageQuery = PageQuery.of(translet, 5);
+        List<Owner> listOwners = ownerDao.findByLastName(StringUtils.nullToEmpty(lastName), pageQuery);
+        if (listOwners.isEmpty() && pageQuery.getNumber() > 1) {
+            int lastPage = pageQuery.getTotalPages() > 0 ? pageQuery.getTotalPages() : pageQuery.getNumber() - 1;
+            pageQuery = PageQuery.of(lastPage, pageQuery.getSize());
+            listOwners = ownerDao.findByLastName(StringUtils.nullToEmpty(lastName), pageQuery);
         }
 		if (listOwners.isEmpty()) {
 			// no owners found
@@ -89,7 +90,7 @@ public class OwnerController {
 
         // multiple owners found
         translet.setAttribute("listOwners", listOwners);
-        translet.setAttribute("pageInfo", pageInfo);
+        translet.setAttribute("pageInfo", pageQuery);
 	}
 
     @RequestToGet("/owners/new")

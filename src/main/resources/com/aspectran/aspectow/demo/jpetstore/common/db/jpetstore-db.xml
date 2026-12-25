@@ -7,37 +7,45 @@
         Configuration for database transactions
     </description>
 
-    <bean id="dataSource" class="com.zaxxer.hikari.HikariDataSource" destroyMethod="close" lazyDestroy="true">
+    <bean id="dataSource" class="com.aspectran.aspectow.appmon.engine.support.jdbc.TracingDataSource" lazyDestroy="true">
         <argument>
-            <bean class="com.zaxxer.hikari.HikariConfig">
+            <bean class="com.zaxxer.hikari.HikariDataSource">
                 <argument>
-                    <bean class="com.aspectran.core.support.PropertiesFactoryBean">
-                        <properties profile="h2">
-                            <item name="locations" type="array">
-                                <value>classpath:com/aspectran/aspectow/demo/jpetstore/common/db/h2/db.properties</value>
-                            </item>
-                        </properties>
-                        <properties profile="mariadb">
-                            <item name="locations" type="array">
-                                <value>classpath:com/aspectran/aspectow/demo/jpetstore/common/db/mariadb/db.properties</value>
-                            </item>
-                        </properties>
-                        <properties profile="mysql">
-                            <item name="locations" type="array">
-                                <value>classpath:com/aspectran/aspectow/demo/jpetstore/common/db/mysql/db.properties</value>
-                            </item>
-                        </properties>
-                        <properties profile="oracle">
-                            <item name="locations" type="array">
-                                <value>classpath:com/aspectran/aspectow/demo/jpetstore/common/db/oracle/db.properties</value>
-                            </item>
-                        </properties>
+                    <bean class="com.zaxxer.hikari.HikariConfig">
+                        <argument>
+                            <bean class="com.aspectran.core.support.PropertiesFactoryBean">
+                                <properties profile="h2">
+                                    <item name="locations" type="array">
+                                        <value>classpath:com/aspectran/aspectow/demo/jpetstore/common/db/h2/db.properties</value>
+                                    </item>
+                                </properties>
+                                <properties profile="mariadb">
+                                    <item name="locations" type="array">
+                                        <value>classpath:com/aspectran/aspectow/demo/jpetstore/common/db/mariadb/db.properties</value>
+                                    </item>
+                                </properties>
+                                <properties profile="mysql">
+                                    <item name="locations" type="array">
+                                        <value>classpath:com/aspectran/aspectow/demo/jpetstore/common/db/mysql/db.properties</value>
+                                    </item>
+                                </properties>
+                                <properties profile="oracle">
+                                    <item name="locations" type="array">
+                                        <value>classpath:com/aspectran/aspectow/demo/jpetstore/common/db/oracle/db.properties</value>
+                                    </item>
+                                </properties>
+                            </bean>
+                        </argument>
+                        <property name="poolName">jpetstore</property>
+                        <property name="registerMbeans" valueType="boolean">true</property>
                     </bean>
                 </argument>
-                <property name="poolName">jpetstore</property>
-                <property name="registerMbeans" valueType="boolean">true</property>
             </bean>
         </argument>
+        <property name="closeTarget" valueType="boolean">true</property>
+        <property name="statisticsEnabled" valueType="boolean">true</property>
+        <property name="statisticsName">jpetstore</property>
+        <property name="slowThresholdMillis" valueType="long">200</property>
     </bean>
 
     <bean id="sqlSessionFactory" class="com.aspectran.mybatis.SqlSessionFactoryBean" lazyDestroy="true">
@@ -81,6 +89,9 @@
         </property>
         <property name="mapperPackages" type="array">
             <value>com.aspectran.aspectow.demo.jpetstore.common.db.mapper</value>
+        </property>
+        <property name="plugins" type="array">
+            <bean class="com.aspectran.aspectow.appmon.engine.support.mybatis.AppMonMyBatisInterceptor"/>
         </property>
     </bean>
 

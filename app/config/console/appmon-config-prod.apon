@@ -11,8 +11,18 @@ app: {
     event: {
         id: activity
         target: jpetstore
-        parameters: {
+        pointcut: {
             +: /**
+        }
+        profiling: {
+            sql: {
+                enabled: true
+                slowActivityMillis: 500
+                slowSqlMillis: 200
+                poolWaitWarnMillis: 100
+                sqlCountThreshold: 30
+                repeatThreshold: 5
+            }
         }
     }
     event: {
@@ -32,6 +42,17 @@ app: {
         }
         sampleInterval: 30
         exportInterval: 900
+    }
+    metric: {
+        id: jpetstore-sql
+        title: JPetStore SQL
+        description: Shows SQL execution rate, latency and slow queries
+        reader: com.aspectran.aspectow.appmon.engine.exporter.metric.jdbc.SqlStatisticsMetricReader
+        parameters: {
+            statistics: jpetstore
+        }
+        sampleInterval: 1000
+        exportInterval: 1000
     }
     log: {
         id: app
@@ -54,8 +75,18 @@ app: {
     event: {
         id: activity
         target: petclinic
-        parameters: {
+        pointcut: {
             +: /**
+        }
+        profiling: {
+            sql: {
+                enabled: true
+                slowActivityMillis: 500
+                slowSqlMillis: 200
+                poolWaitWarnMillis: 100
+                sqlCountThreshold: 30
+                repeatThreshold: 5
+            }
         }
     }
     event: {
@@ -72,6 +103,17 @@ app: {
         }
         sampleInterval: 30
         exportInterval: 900
+    }
+    metric: {
+        id: petclinic-sql
+        title: PetClinic SQL
+        description: Shows SQL execution rate, latency and slow queries
+        reader: com.aspectran.aspectow.appmon.engine.exporter.metric.jdbc.SqlStatisticsMetricReader
+        parameters: {
+            statistics: petclinic
+        }
+        sampleInterval: 1000
+        exportInterval: 1000
     }
     log: {
         id: app
@@ -94,7 +136,7 @@ app: {
     event: {
         id: activity
         target: todos
-        parameters: {
+        pointcut: {
             +: /**
         }
     }
@@ -134,7 +176,7 @@ app: {
     event: {
         id: activity
         target: examples
-        parameters: {
+        pointcut: {
             +: /**
         }
     }
@@ -163,7 +205,7 @@ app: {
     event: {
         id: activity
         target: root
-        parameters: {
+        pointcut: {
             +: /**
         }
     }

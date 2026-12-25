@@ -16,12 +16,12 @@ app: {
         }
         profiling: {
             sql: {
-                enabled: true
                 slowActivityMillis: 500
                 slowSqlMillis: 200
                 poolWaitWarnMillis: 100
                 sqlCountThreshold: 30
                 repeatThreshold: 5
+                enabled: true
             }
         }
     }
@@ -60,6 +60,7 @@ app: {
         file: /logs/jpetstore.log
         lastLines: 300
         sampleInterval: 300
+        enabled: false
     }
     log: {
         id: access
@@ -67,6 +68,7 @@ app: {
         file: /logs/jpetstore-access.log
         lastLines: 100
         sampleInterval: 300
+        enabled: false
     }
 }
 app: {
@@ -80,12 +82,12 @@ app: {
         }
         profiling: {
             sql: {
-                enabled: true
                 slowActivityMillis: 500
                 slowSqlMillis: 200
                 poolWaitWarnMillis: 100
                 sqlCountThreshold: 30
                 repeatThreshold: 5
+                enabled: true
             }
         }
     }
@@ -121,6 +123,7 @@ app: {
         file: /logs/petclinic.log
         lastLines: 300
         sampleInterval: 300
+        enabled: false
     }
     log: {
         id: access
@@ -128,6 +131,7 @@ app: {
         file: /logs/petclinic-access.log
         lastLines: 100
         sampleInterval: 300
+        enabled: false
     }
 }
 app: {
@@ -138,6 +142,16 @@ app: {
         target: todos
         pointcut: {
             +: /**
+        }
+        profiling: {
+            sql: {
+                slowActivityMillis: 500
+                slowSqlMillis: 200
+                poolWaitWarnMillis: 100
+                sqlCountThreshold: 30
+                repeatThreshold: 5
+                enabled: true
+            }
         }
     }
     event: {
@@ -161,6 +175,7 @@ app: {
         file: /logs/todos.log
         lastLines: 300
         sampleInterval: 300
+        enabled: false
     }
     log: {
         id: access
@@ -168,6 +183,7 @@ app: {
         file: /logs/todos-access.log
         lastLines: 100
         sampleInterval: 300
+        enabled: false
     }
 }
 app: {
@@ -190,6 +206,7 @@ app: {
         file: /logs/examples.log
         lastLines: 300
         sampleInterval: 300
+        enabled: false
     }
     log: {
         id: access
@@ -197,6 +214,7 @@ app: {
         file: /logs/examples-access.log
         lastLines: 100
         sampleInterval: 300
+        enabled: false
     }
 }
 app: {
@@ -245,6 +263,7 @@ app: {
         file: /logs/root.log
         lastLines: 300
         sampleInterval: 300
+        enabled: false
     }
     log: {
         id: access
@@ -252,5 +271,6 @@ app: {
         file: /logs/root-access.log
         lastLines: 100
         sampleInterval: 300
+        enabled: false
     }
 }

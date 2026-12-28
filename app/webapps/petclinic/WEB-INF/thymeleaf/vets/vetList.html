@@ -11,7 +11,8 @@
             <span class="badge bg-secondary-subtle text-body-secondary fs-6 ms-2 fw-normal">Total: <span th:text="${pageInfo.totalElements}">0</span></span>
         </h2>
         <div>
-            <a class="btn btn-success btn-sm" th:href="@{/vets/new(page=${param.page} ?: '1', specialtyId=${param.specialtyId})}">
+            <a th:if="${clinicSession != null and clinicSession.admin}"
+               class="btn btn-success btn-sm" th:href="@{/vets/new(page=${param.page} ?: '1', specialtyId=${param.specialtyId})}">
                 <i class="bi bi-person-plus me-1" aria-hidden="true"></i>Add Veterinarian
             </a>
         </div>
@@ -33,7 +34,8 @@
     <div class="table-responsive">
         <table id="vets" class="table table-striped table-hover align-middle">
             <colgroup>
-                <col style="width: 30%;">
+                <col style="width: 24%;">
+                <col style="width: 24%;">
                 <col>
                 <col style="width: 170px;">
             </colgroup>
@@ -41,12 +43,13 @@
             <tr>
                 <th>Name</th>
                 <th>Specialties</th>
+                <th>Clinic Hours</th>
                 <th class="text-end">Actions</th>
             </tr>
             </thead>
             <tbody class="table-group-divider">
             <tr th:if="${#lists.isEmpty(listVets)}">
-                <td colspan="3" class="text-center py-4 text-body-secondary">
+                <td colspan="4" class="text-center py-4 text-body-secondary">
                     <i class="bi bi-info-circle me-1" aria-hidden="true"></i>No veterinarians found.
                 </td>
             </tr>
@@ -62,19 +65,34 @@
                           th:text="${specialty.name}"></span>
                     <span th:if="${vet.nrOfSpecialties == 0}" class="text-body-secondary fst-italic">none</span>
                 </td>
+                <td>
+                    <th:block th:with="schedules=${vetSchedulesMap != null ? vetSchedulesMap[vet.id] : null}">
+                        <div th:if="${schedules != null and !schedules.isEmpty()}" class="d-flex flex-wrap gap-1">
+                            <span th:each="sch : ${schedules}"
+                                  class="badge bg-body-secondary text-body border font-monospace fw-normal"
+                                  th:title="${sch.startTime + '-' + sch.endTime + (sch.breakStart != null ? ' (Break ' + sch.breakStart + '-' + sch.breakEnd + ')' : '')}"
+                                  th:text="${sch.shortDayName + ' ' + sch.startTime + '-' + sch.endTime}">Mon 09:00-18:00</span>
+                        </div>
+                        <span th:if="${schedules == null or schedules.isEmpty()}" class="text-body-secondary small fst-italic">By appointment</span>
+                    </th:block>
+                </td>
                 <td class="text-end text-nowrap">
-                    <a class="btn btn-outline-primary btn-sm"
-                       th:href="@{/vets/__${vet.id}__/edit(page=${param.page} ?: '1', specialtyId=${param.specialtyId})}"
-                       title="Edit Veterinarian">
-                        <i class="bi bi-pencil" aria-hidden="true"></i> Edit
-                    </a>
-                    <form th:action="@{/vets/__${vet.id}__/delete(page=${param.page} ?: '1', specialtyId=${param.specialtyId})}"
-                          method="post" class="d-inline"
-                          onsubmit="return confirm('Are you sure you want to delete this veterinarian?');">
-                        <button type="submit" class="btn btn-outline-danger btn-sm" title="Delete Veterinarian">
-                            <i class="bi bi-trash" aria-hidden="true"></i> Delete
-                        </button>
-                    </form>
+                    <th:block th:if="${clinicSession != null and clinicSession.admin}">
+                        <a class="btn btn-outline-primary btn-sm"
+                           th:href="@{/vets/__${vet.id}__/edit(page=${param.page} ?: '1', specialtyId=${param.specialtyId})}"
+                           title="Edit Veterinarian">
+                            <i class="bi bi-pencil" aria-hidden="true"></i> Edit
+                        </a>
+                        <form th:action="@{/vets/__${vet.id}__/delete(page=${param.page} ?: '1', specialtyId=${param.specialtyId})}"
+                              method="post" class="d-inline"
+                              onsubmit="return confirm('Are you sure you want to delete this veterinarian?');">
+                            <button type="submit" class="btn btn-outline-danger btn-sm" title="Delete Veterinarian">
+                                <i class="bi bi-trash" aria-hidden="true"></i> Delete
+                            </button>
+                        </form>
+                    </th:block>
+                    <span th:if="${clinicSession == null or !clinicSession.admin}"
+                          class="text-body-secondary small">View Only</span>
                 </td>
             </tr>
             </tbody>

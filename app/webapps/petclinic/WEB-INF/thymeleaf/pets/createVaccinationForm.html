@@ -1,0 +1,86 @@
+<!DOCTYPE html>
+<html xmlns:th="https://www.thymeleaf.org"
+      th:replace="~{fragments/layout :: layout(~{::content}, 'owners')}">
+
+<th:block th:fragment="content">
+    <div class="row justify-content-center">
+        <div class="col-lg-8">
+            <th:block th:insert="~{fragments/alert}" />
+
+            <div class="card shadow-sm">
+                <div class="card-header py-3">
+                    <h2 class="h4 mb-0">
+                        <i class="bi bi-shield-plus me-2" aria-hidden="true"></i>
+                        <span th:text="#{vaccination.formTitle}">Record Vaccination</span>
+                    </h2>
+                </div>
+                <div class="card-body p-4">
+                    <div class="alert alert-light border d-flex flex-wrap justify-content-between align-items-center mb-4">
+                        <div>
+                            <strong th:text="${pet.name}">Pet</strong>
+                            <span class="badge bg-info-subtle text-info-emphasis border border-info-subtle ms-1" th:text="${pet.type}"></span>
+                        </div>
+                        <div class="small text-body-secondary">
+                            Owner: <span class="fw-semibold" th:text="${owner.firstName + ' ' + owner.lastName}"></span>
+                        </div>
+                    </div>
+
+                    <form th:action="@{/owners/__${owner.id}__/pets/__${pet.id}__/vaccinations/new}" method="post">
+                        <div class="row mb-3">
+                            <label for="serviceId" class="col-sm-3 col-form-label fw-semibold text-sm-end"
+                                   th:text="#{vaccination.catalogItem}">Vaccine Item</label>
+                            <div class="col-sm-9">
+                                <select id="serviceId" name="serviceId" class="form-select">
+                                    <option value="">-- Select from Vaccine Catalog (Optional) --</option>
+                                    <option th:each="svc : ${vaccineServices}"
+                                            th:value="${svc.id}"
+                                            th:selected="${svc.id == vaccination.serviceId}"
+                                            th:text="${svc.name + (svc.vaccineValidityDays != null ? ' (' + svc.vaccineValidityDays + 'd cycle)' : '')}">
+                                        Rabies Vaccination
+                                    </option>
+                                </select>
+                                <div class="form-text">
+                                    Selecting a catalog vaccine auto-populates vaccine name and next due date if left blank.
+                                </div>
+                            </div>
+                        </div>
+
+                        <input th:replace="~{fragments/inputField :: input ('text', #{vaccination.vaccine}, 'vaccineName', ${vaccination.vaccineName})}"/>
+
+                        <div class="row mb-3">
+                            <label for="vetId" class="col-sm-3 col-form-label fw-semibold text-sm-end"
+                                   th:text="#{vaccination.vet}">Veterinarian</label>
+                            <div class="col-sm-9">
+                                <select id="vetId" name="vetId" class="form-select">
+                                    <option value="">-- Unspecified --</option>
+                                    <option th:each="v : ${vets}"
+                                            th:value="${v.id}"
+                                            th:selected="${v.id == vaccination.vetId}"
+                                            th:text="${'Dr. ' + v.firstName + ' ' + v.lastName}">Dr. James Carter</option>
+                                </select>
+                            </div>
+                        </div>
+
+                        <input th:replace="~{fragments/inputField :: input ('date', #{vaccination.administered}, 'administeredDate', ${vaccination.administeredDate})}"/>
+                        <input th:replace="~{fragments/inputField :: input ('date', #{vaccination.nextDue}, 'nextDueDate', ${vaccination.nextDueDate})}"/>
+                        <input th:replace="~{fragments/inputField :: input ('text', #{vaccination.lot}, 'lotNumber', ${vaccination.lotNumber})}"/>
+                        <input th:replace="~{fragments/inputField :: input ('text', #{vaccination.notes}, 'notes', ${vaccination.notes})}"/>
+
+                        <div class="row mt-4">
+                            <div class="col-sm-9 offset-sm-3 d-flex gap-2">
+                                <button type="submit" class="btn btn-primary">
+                                    <i class="bi bi-check-lg me-1" aria-hidden="true"></i>
+                                    <span th:text="#{vaccination.submit}">Save Vaccination</span>
+                                </button>
+                                <a class="btn btn-outline-secondary"
+                                   th:href="@{/owners/__${owner.id}__/pets/__${pet.id}__}">Cancel</a>
+                            </div>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</th:block>
+
+</html>

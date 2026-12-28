@@ -27,7 +27,10 @@ import jakarta.persistence.JoinColumn;
 import jakarta.persistence.OneToMany;
 import jakarta.persistence.OrderBy;
 import jakarta.persistence.Table;
+import jakarta.validation.constraints.Email;
 import jakarta.validation.constraints.NotBlank;
+import jakarta.validation.constraints.Size;
+import org.hibernate.annotations.BatchSize;
 import org.jspecify.annotations.NonNull;
 
 import java.util.ArrayList;
@@ -60,9 +63,15 @@ public class Owner extends Person {
     @TelephoneNumber
 	private String telephone;
 
-	@OneToMany(cascade = CascadeType.ALL, fetch = FetchType.EAGER)
+	@Column(name = "email")
+	@Email
+	@Size(max = 100)
+	private String email;
+
+	@OneToMany(cascade = CascadeType.ALL, fetch = FetchType.LAZY, orphanRemoval = true)
 	@JoinColumn(name = "owner_id")
 	@OrderBy("name")
+	@BatchSize(size = 50)
 	private List<Pet> pets = new ArrayList<>();
 
 	public String getAddress() {
@@ -87,6 +96,14 @@ public class Owner extends Person {
 
 	public void setTelephone(String telephone) {
 		this.telephone = telephone;
+	}
+
+	public String getEmail() {
+		return this.email;
+	}
+
+	public void setEmail(String email) {
+		this.email = email;
 	}
 
 	public List<Pet> getPets() {
@@ -178,6 +195,7 @@ public class Owner extends Person {
         this.setAddress(owner.getAddress());
         this.setCity(owner.getCity());
         this.setTelephone(owner.getTelephone());
+        this.setEmail(owner.getEmail());
     }
 
 }

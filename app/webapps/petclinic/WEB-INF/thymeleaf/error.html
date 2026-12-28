@@ -3,7 +3,9 @@
       th:replace="~{fragments/layout :: layout(~{::content}, 'error')}">
 
 <th:block th:fragment="content">
-    <h2 class="bi bi-exclamation-triangle-fill text-danger"> Oops! An Error Occurred</h2>
+    <h2 class="bi bi-exclamation-triangle-fill text-danger">
+        <span th:text="${errorTitle != null ? errorTitle : 'Oops! An Error Occurred'}">Oops! An Error Occurred</span>
+    </h2>
 
     <div class="row">
         <div class="col-md-6">

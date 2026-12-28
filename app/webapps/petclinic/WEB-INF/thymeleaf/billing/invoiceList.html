@@ -1,0 +1,148 @@
+<!DOCTYPE html>
+<html xmlns:th="https://www.thymeleaf.org"
+      th:replace="~{fragments/layout :: layout(~{::content}, 'billing')}">
+
+<th:block th:fragment="content">
+    <th:block th:insert="~{fragments/alert}" />
+
+    <div class="d-flex flex-wrap justify-content-between align-items-center mb-3 gap-2">
+        <h2 class="h3 mb-0">
+            <i class="bi bi-receipt-cutoff me-2" aria-hidden="true"></i>
+            <span th:text="#{billing.invoices.title}">Invoices &amp; Billing Statements</span>
+        </h2>
+        <a th:if="${clinicSession != null and clinicSession.staff}"
+           class="btn btn-outline-primary btn-sm" th:href="@{/desk/appointments}">
+            <i class="bi bi-hospital me-1" aria-hidden="true"></i>Clinic Desk
+        </a>
+    </div>
+
+    <!-- Staff Summary KPIs -->
+    <div th:if="${clinicSession != null and clinicSession.staff}" class="row g-2 mb-4">
+        <div class="col-4">
+            <div class="card border-0 bg-warning-subtle text-warning-emphasis text-center p-2">
+                <div class="small">Unpaid</div>
+                <div class="h4 mb-0 fw-bold" th:text="${unpaidCount}">0</div>
+            </div>
+        </div>
+        <div class="col-4">
+            <div class="card border-0 bg-info-subtle text-info-emphasis text-center p-2">
+                <div class="small">Partial</div>
+                <div class="h4 mb-0 fw-bold" th:text="${partialCount}">0</div>
+            </div>
+        </div>
+        <div class="col-4">
+            <div class="card border-0 bg-success-subtle text-success-emphasis text-center p-2">
+                <div class="small">Paid</div>
+                <div class="h4 mb-0 fw-bold" th:text="${paidCount}">0</div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Filters -->
+    <div class="card shadow-sm mb-3">
+        <div class="card-body py-2">
+            <form th:action="@{/billing/invoices}" method="get" class="row g-2 align-items-center">
+                <div class="col-auto">
+                    <select name="status" class="form-select form-select-sm">
+                        <option value="">All Statuses</option>
+                        <option th:each="st : ${statuses}" th:value="${st.name()}"
+                                th:selected="${selectedStatus == st}"
+                                th:text="#{${st.messageKey}(${st.label})}">Status</option>
+                    </select>
+                </div>
+                <div class="col-auto">
+                    <input type="date" name="startDate" class="form-control form-control-sm"
+                           th:value="${startDate != null ? #temporals.format(startDate, 'yyyy-MM-dd') : ''}"
+                           title="Start Date"/>
+                </div>
+                <div class="col-auto">
+                    <span class="text-body-secondary small">~</span>
+                </div>
+                <div class="col-auto">
+                    <input type="date" name="endDate" class="form-control form-control-sm"
+                           th:value="${endDate != null ? #temporals.format(endDate, 'yyyy-MM-dd') : ''}"
+                           title="End Date"/>
+                </div>
+                <div class="col" th:if="${clinicSession != null and clinicSession.staff}">
+                    <input type="text" name="keyword" class="form-control form-control-sm"
+                           th:value="${keyword}" placeholder="Search invoice #, owner, pet..."/>
+                </div>
+                <div class="col-auto">
+                    <button type="submit" class="btn btn-sm btn-primary">
+                        <i class="bi bi-funnel me-1" aria-hidden="true"></i>Filter
+                    </button>
+                    <a th:href="@{/billing/invoices}" class="btn btn-sm btn-outline-secondary">Reset</a>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <div class="table-responsive">
+        <table class="table table-striped table-hover align-middle">
+            <thead>
+            <tr>
+                <th>Invoice #</th>
+                <th>Issued Date</th>
+                <th>Patient &amp; Owner</th>
+                <th>Attending Vet</th>
+                <th class="text-end">Total</th>
+                <th class="text-end">Paid</th>
+                <th class="text-end">Balance Due</th>
+                <th>Status</th>
+                <th class="text-end">Actions</th>
+            </tr>
+            </thead>
+            <tbody class="table-group-divider">
+            <tr th:if="${#lists.isEmpty(invoices)}">
+                <td colspan="9" class="text-center py-4 text-body-secondary">
+                    <i class="bi bi-info-circle me-1" aria-hidden="true"></i>
+                    <span th:text="#{billing.invoices.empty}">No invoices found matching the selected filters.</span>
+                </td>
+            </tr>
+            <tr th:each="inv : ${invoices}">
+                <td class="font-monospace small fw-semibold">
+                    <a class="text-decoration-none" th:href="@{/billing/invoices/__${inv.id}__}"
+                       th:text="${inv.invoiceNo}">INV-001</a>
+                </td>
+                <td class="font-monospace small text-nowrap"
+                    th:text="${#temporals.format(inv.issuedAt, 'yyyy-MM-dd HH:mm')}">2026-12-28 10:00</td>
+                <td>
+                    <a th:if="${inv.visit.pet != null}" class="fw-semibold text-decoration-none"
+                       th:href="@{/owners/__${inv.owner.id}__/pets/__${inv.visit.pet.id}__}"
+                       th:text="${inv.visit.pet.name}">Leo</a>
+                    <div class="small text-body-secondary">
+                        <a class="text-decoration-none text-body-secondary"
+                           th:href="@{/owners/__${inv.owner.id}__}"
+                           th:text="${inv.owner.firstName + ' ' + inv.owner.lastName}">Owner</a>
+                    </div>
+                </td>
+                <td class="text-nowrap"
+                    th:text="${inv.visit.vet != null ? 'Dr. ' + inv.visit.vet.firstName + ' ' + inv.visit.vet.lastName : '-'}"></td>
+                <td class="text-end font-monospace"
+                    th:text="${'$' + #numbers.formatDecimal(inv.totalAmount, 1, 'COMMA', 2, 'POINT')}">$90.00</td>
+                <td class="text-end font-monospace"
+                    th:text="${'$' + #numbers.formatDecimal(inv.paidAmount, 1, 'COMMA', 2, 'POINT')}">$0.00</td>
+                <td class="text-end font-monospace fw-semibold"
+                    th:classappend="${inv.balanceDue.compareTo(T(java.math.BigDecimal).ZERO) > 0} ? 'text-danger' : 'text-success'"
+                    th:text="${'$' + #numbers.formatDecimal(inv.balanceDue, 1, 'COMMA', 2, 'POINT')}">$90.00</td>
+                <td>
+                    <span class="badge border" th:classappend="${inv.status.badgeClass}"
+                          th:text="#{${inv.status.messageKey}(${inv.status.label})}">UNPAID</span>
+                </td>
+                <td class="text-end text-nowrap">
+                    <a class="btn btn-sm"
+                       th:classappend="${inv.status.payable} ? 'btn-primary' : 'btn-outline-secondary'"
+                       th:href="@{/billing/invoices/__${inv.id}__}">
+                        <span th:if="${inv.status.payable}">Pay / View</span>
+                        <span th:unless="${inv.status.payable}">Receipt</span>
+                    </a>
+                </td>
+            </tr>
+            </tbody>
+        </table>
+    </div>
+
+    <th:block th:insert="~{fragments/pagination :: pagination(${pageInfo})}" />
+</th:block>
+
+</html>

@@ -1,0 +1,178 @@
+<!DOCTYPE html>
+<html xmlns:th="https://www.thymeleaf.org"
+      th:replace="~{fragments/layout :: layout(~{::content}, 'appointments')}">
+
+<th:block th:fragment="content">
+    <th:block th:insert="~{fragments/alert}" />
+
+    <div class="d-flex flex-wrap justify-content-between align-items-center mb-3 gap-2">
+        <div>
+            <h2 class="h3 mb-1">
+                <i class="bi bi-calendar2-event me-2" aria-hidden="true"></i>
+                <span class="font-monospace" th:text="${appointment.appointmentNo}">APT-001</span>
+                <span class="badge border fs-6 ms-2" th:classappend="${appointment.status.badgeClass}"
+                      th:text="#{${appointment.status.messageKey}(${appointment.status.label})}">CONFIRMED</span>
+                <span th:if="${appointment.urgent}" class="badge bg-danger fs-6 ms-1">URGENT</span>
+            </h2>
+            <div class="text-body-secondary small">
+                Created: <span class="font-monospace" th:text="${#temporals.format(appointment.createdAt, 'yyyy-MM-dd HH:mm')}"></span>
+            </div>
+        </div>
+        <div class="d-flex flex-wrap gap-2">
+            <a class="btn btn-outline-secondary btn-sm"
+               th:href="${clinicSession != null and clinicSession.staff} ? @{/desk/appointments} : @{/appointments}">
+                <i class="bi bi-arrow-left me-1" aria-hidden="true"></i>Back
+            </a>
+        </div>
+    </div>
+
+    <div class="row g-4">
+        <div class="col-lg-8">
+            <div class="card shadow-sm">
+                <div class="card-header py-2">
+                    <h3 class="h6 mb-0 text-body-secondary" th:text="#{appointment.detail.info}">Appointment Details</h3>
+                </div>
+                <table class="table table-striped align-middle mb-0">
+                    <colgroup>
+                        <col style="width: 28%;">
+                        <col>
+                    </colgroup>
+                    <tbody class="table-group-divider">
+                    <tr>
+                        <th th:text="#{appointment.dateTime}">Date &amp; Time</th>
+                        <td class="font-monospace fw-bold">
+                            <span th:text="${#temporals.format(appointment.appointmentDate, 'yyyy-MM-dd')}">2026-12-28</span>
+                            <span class="ms-2" th:text="${appointment.appointmentTime}">09:30</span>
+                        </td>
+                    </tr>
+                    <tr>
+                        <th>Owner</th>
+                        <td>
+                            <a class="fw-semibold text-decoration-none"
+                               th:href="@{/owners/__${appointment.owner.id}__}"
+                               th:text="${appointment.owner.firstName + ' ' + appointment.owner.lastName}">Owner</a>
+                            <span class="ms-2 font-monospace small text-body-secondary" th:text="${appointment.owner.telephone}"></span>
+                        </td>
+                    </tr>
+                    <tr>
+                        <th>Pet</th>
+                        <td>
+                            <a class="fw-semibold text-decoration-none"
+                               th:href="@{/owners/__${appointment.owner.id}__/pets/__${appointment.pet.id}__}"
+                               th:text="${appointment.pet.name}">Leo</a>
+                            <span class="badge bg-info-subtle text-info-emphasis border border-info-subtle ms-1"
+                                  th:if="${appointment.pet.type != null}" th:text="${appointment.pet.type}">cat</span>
+                        </td>
+                    </tr>
+                    <tr>
+                        <th th:text="#{appointment.vet}">Veterinarian</th>
+                        <td th:text="${'Dr. ' + appointment.vet.firstName + ' ' + appointment.vet.lastName}">Dr. James Carter</td>
+                    </tr>
+                    <tr>
+                        <th th:text="#{appointment.service}">Medical Service</th>
+                        <td>
+                            <span th:if="${appointment.service != null}"
+                                  th:text="${appointment.service.name + ' ($' + #numbers.formatDecimal(appointment.service.unitPrice, 1, 'COMMA', 2, 'POINT') + ')'}"></span>
+                            <span th:if="${appointment.service == null}" class="text-body-secondary">General Consultation</span>
+                        </td>
+                    </tr>
+                    <tr>
+                        <th th:text="#{appointment.reason}">Reason / Symptoms</th>
+                        <td th:text="${appointment.reason}">Routine checkup</td>
+                    </tr>
+                    <tr th:if="${appointment.notes != null and !appointment.notes.isBlank()}">
+                        <th>Clinic Notes</th>
+                        <td th:text="${appointment.notes}">Notes</td>
+                    </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+        <div class="col-lg-4">
+            <div class="card shadow-sm">
+                <div class="card-header py-2">
+                    <h3 class="h6 mb-0 text-body-secondary">Actions &amp; Workflow</h3>
+                </div>
+                <div class="card-body d-flex flex-column gap-2">
+                    <!-- Staff Transitions -->
+                    <th:block th:if="${clinicSession != null and clinicSession.staff}">
+                        <form th:if="${appointment.status.name() == 'REQUESTED'}"
+                              th:action="@{/appointments/__${appointment.id}__/status}" method="post" class="d-grid">
+                            <input type="hidden" name="targetStatus" value="CONFIRMED"/>
+                            <button type="submit" class="btn btn-primary btn-sm">
+                                <i class="bi bi-check-circle me-1" aria-hidden="true"></i>Confirm Appointment
+                            </button>
+                        </form>
+
+                        <form th:if="${appointment.status.name() == 'REQUESTED' or appointment.status.name() == 'CONFIRMED'}"
+                              th:action="@{/appointments/__${appointment.id}__/status}" method="post" class="d-grid">
+                            <input type="hidden" name="targetStatus" value="CHECKED_IN"/>
+                            <button type="submit" class="btn btn-info btn-sm">
+                                <i class="bi bi-person-check me-1" aria-hidden="true"></i>Check In Patient
+                            </button>
+                        </form>
+
+                        <form th:if="${appointment.status.name() == 'CONFIRMED' or appointment.status.name() == 'CHECKED_IN'}"
+                              th:action="@{/appointments/__${appointment.id}__/status}" method="post" class="d-grid">
+                            <input type="hidden" name="targetStatus" value="IN_PROGRESS"/>
+                            <button type="submit" class="btn btn-primary btn-sm">
+                                <i class="bi bi-heart-pulse me-1" aria-hidden="true"></i>Start Consultation
+                            </button>
+                        </form>
+
+                        <form th:if="${appointment.status.name() == 'CHECKED_IN' or appointment.status.name() == 'IN_PROGRESS'}"
+                              th:action="@{/appointments/__${appointment.id}__/status}" method="post" class="d-grid">
+                            <input type="hidden" name="targetStatus" value="COMPLETED"/>
+                            <button type="submit" class="btn btn-success btn-sm">
+                                <i class="bi bi-check2-all me-1" aria-hidden="true"></i>Mark Completed
+                            </button>
+                        </form>
+
+                        <a th:if="${(appointment.status.name() == 'CHECKED_IN' or appointment.status.name() == 'IN_PROGRESS') and linkedVisit == null}"
+                           th:href="@{/owners/__${appointment.owner.id}__/pets/__${appointment.pet.id}__/visits/new(appointmentId=${appointment.id})}"
+                           class="btn btn-outline-primary btn-sm">
+                            <i class="bi bi-journal-medical me-1" aria-hidden="true"></i>Write Clinical Visit Chart
+                        </a>
+
+                        <form th:if="${appointment.status.name() == 'CONFIRMED'}"
+                              th:action="@{/appointments/__${appointment.id}__/status}" method="post" class="d-grid">
+                            <input type="hidden" name="targetStatus" value="NO_SHOW"/>
+                            <button type="submit" class="btn btn-outline-danger btn-sm">
+                                <i class="bi bi-person-x me-1" aria-hidden="true"></i>Mark No-Show
+                            </button>
+                        </form>
+                    </th:block>
+
+                    <!-- Cancel (Owner or Staff) -->
+                    <form th:if="${appointment.status.cancellable}"
+                          th:action="@{/appointments/__${appointment.id}__/status}" method="post" class="d-grid"
+                          onsubmit="return confirm('Are you sure you want to cancel this appointment?');">
+                        <input type="hidden" name="targetStatus" value="CANCELLED"/>
+                        <button type="submit" class="btn btn-outline-secondary btn-sm">
+                            <i class="bi bi-x-circle me-1" aria-hidden="true"></i>Cancel Appointment
+                        </button>
+                    </form>
+
+                    <div th:if="${linkedVisit != null}" class="d-grid gap-2 mt-2 pt-2 border-top">
+                        <a th:href="@{/owners/__${appointment.owner.id}__/pets/__${appointment.pet.id}__/visits/__${linkedVisit.id}__}"
+                           class="btn btn-outline-info btn-sm">
+                            <i class="bi bi-journal-medical me-1" aria-hidden="true"></i>View Clinical Chart
+                        </a>
+                        <a th:if="${linkedInvoice != null}"
+                           th:href="@{/billing/invoices/__${linkedInvoice.id}__}"
+                           class="btn btn-outline-primary btn-sm">
+                            <i class="bi bi-receipt me-1" aria-hidden="true"></i>View Invoice (<span th:text="${linkedInvoice.invoiceNo}"></span>)
+                        </a>
+                    </div>
+
+                    <div th:if="${!appointment.status.active}" class="text-body-secondary small fst-italic text-center py-2">
+                        This appointment is in a final state (<span th:text="${appointment.status.label}"></span>).
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</th:block>
+
+</html>

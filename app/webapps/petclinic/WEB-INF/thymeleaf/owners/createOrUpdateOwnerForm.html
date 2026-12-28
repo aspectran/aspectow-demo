@@ -21,6 +21,7 @@
                         <input th:replace="~{fragments/inputField :: input ('text', 'Address', 'address', ${owner.address})}"/>
                         <input th:replace="~{fragments/inputField :: input ('text', 'City', 'city', ${owner.city})}"/>
                         <input th:replace="~{fragments/inputField :: input ('text', 'Telephone', 'telephone', ${owner.telephone})}"/>
+                        <input th:replace="~{fragments/inputField :: input ('email', #{owner.email}, 'email', ${owner.email})}"/>
 
                         <div class="row mt-4">
                             <div class="col-sm-9 offset-sm-3 d-flex gap-2">

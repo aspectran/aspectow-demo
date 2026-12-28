@@ -1,0 +1,130 @@
+<!DOCTYPE html>
+<html xmlns:th="https://www.thymeleaf.org"
+      th:replace="~{fragments/layout :: layout(~{::content}, 'services')}">
+
+<th:block th:fragment="content">
+    <th:block th:insert="~{fragments/alert}" />
+
+    <div class="d-flex flex-wrap justify-content-between align-items-center mb-3 gap-2">
+        <h2 class="h3 mb-0">
+            <i class="bi bi-clipboard2-pulse me-2" aria-hidden="true"></i>
+            <span th:text="#{service.catalog.title}">Medical Services &amp; Fee Schedule</span>
+            <span class="badge bg-secondary-subtle text-body-secondary fs-6 ms-2 fw-normal">
+                Total: <span th:text="${pageInfo.totalElements}">0</span>
+            </span>
+        </h2>
+        <form th:action="@{/services}" method="get" class="d-flex flex-wrap gap-2">
+            <input type="hidden" name="category" th:value="${selectedCategory?.name()}" th:if="${selectedCategory != null}"/>
+            <input type="hidden" name="specialtyId" th:value="${selectedSpecialtyId}" th:if="${selectedSpecialtyId != null}"/>
+            <div class="input-group input-group-sm" style="min-width: 240px;">
+                <input type="text" class="form-control" name="keyword" th:value="${keyword}"
+                       th:placeholder="#{service.search.placeholder}" aria-label="Search medical services"/>
+                <button class="btn btn-primary" type="submit">
+                    <i class="bi bi-search" aria-hidden="true"></i>
+                </button>
+                <a th:if="${keyword != null and !keyword.isBlank()}" class="btn btn-outline-secondary"
+                   th:href="@{/services(category=${selectedCategory?.name()}, specialtyId=${selectedSpecialtyId})}"
+                   title="Clear search">
+                    <i class="bi bi-x-lg" aria-hidden="true"></i>
+                </a>
+            </div>
+        </form>
+    </div>
+
+    <!-- Category Filter Pills -->
+    <div class="d-flex flex-wrap align-items-center gap-1 mb-2">
+        <span class="text-body-secondary small me-2">
+            <i class="bi bi-tags me-1" aria-hidden="true"></i><span th:text="#{service.filter.category}">Category:</span>
+        </span>
+        <a class="btn btn-sm rounded-pill"
+           th:classappend="${selectedCategory == null} ? 'btn-primary' : 'btn-outline-secondary'"
+           th:href="@{/services(specialtyId=${selectedSpecialtyId}, keyword=${keyword})}">All</a>
+        <a th:each="cat : ${categories}"
+           class="btn btn-sm rounded-pill"
+           th:classappend="${selectedCategory == cat} ? 'btn-primary' : 'btn-outline-secondary'"
+           th:href="@{/services(category=${cat.name()}, specialtyId=${selectedSpecialtyId}, keyword=${keyword})}"
+           th:text="#{${cat.messageKey}(${cat.label})}">Category</a>
+    </div>
+
+    <!-- Specialty Filter Pills -->
+    <div class="d-flex flex-wrap align-items-center gap-1 mb-3">
+        <span class="text-body-secondary small me-2">
+            <i class="bi bi-funnel me-1" aria-hidden="true"></i><span th:text="#{service.filter.specialty}">Specialty:</span>
+        </span>
+        <a class="btn btn-sm rounded-pill"
+           th:classappend="${selectedSpecialtyId == null} ? 'btn-primary' : 'btn-outline-secondary'"
+           th:href="@{/services(category=${selectedCategory?.name()}, keyword=${keyword})}">All</a>
+        <a th:each="spec : ${specialties}"
+           class="btn btn-sm rounded-pill"
+           th:classappend="${selectedSpecialtyId != null and selectedSpecialtyId == spec.id} ? 'btn-primary' : 'btn-outline-secondary'"
+           th:href="@{/services(category=${selectedCategory?.name()}, specialtyId=${spec.id}, keyword=${keyword})}"
+           th:text="${spec.name}">Specialty</a>
+    </div>
+
+    <div class="table-responsive">
+        <table id="services" class="table table-striped table-hover align-middle">
+            <colgroup>
+                <col style="width: 120px;">
+                <col style="width: 140px;">
+                <col>
+                <col style="width: 130px;">
+                <col style="width: 110px;">
+                <col style="width: 110px;">
+                <col style="width: 100px;">
+            </colgroup>
+            <thead>
+            <tr>
+                <th th:text="#{service.col.code}">Code</th>
+                <th th:text="#{service.col.category}">Category</th>
+                <th th:text="#{service.col.name}">Service &amp; Description</th>
+                <th th:text="#{service.col.specialty}">Specialty</th>
+                <th class="text-center" th:text="#{service.col.duration}">Duration</th>
+                <th class="text-end" th:text="#{service.col.price}">Fee</th>
+                <th class="text-end">Action</th>
+            </tr>
+            </thead>
+            <tbody class="table-group-divider">
+            <tr th:if="${#lists.isEmpty(listServices)}">
+                <td colspan="7" class="text-center py-4 text-body-secondary">
+                    <i class="bi bi-info-circle me-1" aria-hidden="true"></i>
+                    <span th:text="#{service.empty}">No medical services matched your criteria.</span>
+                </td>
+            </tr>
+            <tr th:each="svc : ${listServices}">
+                <td class="font-monospace small fw-semibold text-nowrap" th:text="${svc.code}">CONS-GEN</td>
+                <td>
+                    <span class="badge border"
+                          th:classappend="${svc.category.badgeClass}"
+                          th:text="#{${svc.category.messageKey}(${svc.category.label})}">Category</span>
+                </td>
+                <td>
+                    <div class="fw-semibold" th:text="${svc.name}">General Consultation</div>
+                    <div class="small text-body-secondary" th:if="${svc.description != null}" th:text="${svc.description}"></div>
+                    <div class="small text-success mt-1" th:if="${svc.vaccineValidityDays != null}">
+                        <i class="bi bi-shield-check me-1" aria-hidden="true"></i>
+                        <span th:text="|Booster cycle: every ${svc.vaccineValidityDays} days|"></span>
+                    </div>
+                </td>
+                <td>
+                    <span th:if="${svc.specialty != null}"
+                          class="badge bg-success-subtle text-success-emphasis border border-success-subtle"
+                          th:text="${svc.specialty.name}">radiology</span>
+                    <span th:if="${svc.specialty == null}" class="text-body-secondary small">General</span>
+                </td>
+                <td class="text-center text-nowrap font-monospace small" th:text="${svc.durationMinutes + ' min'}">30 min</td>
+                <td class="text-end text-nowrap font-monospace fw-bold"
+                    th:text="${'$' + #numbers.formatDecimal(svc.unitPrice, 1, 'COMMA', 2, 'POINT')}">$35.00</td>
+                <td class="text-end text-nowrap">
+                    <a class="btn btn-outline-success btn-sm" th:href="@{/appointments/new(serviceId=${svc.id})}">
+                        <i class="bi bi-calendar-plus me-1" aria-hidden="true"></i>Book
+                    </a>
+                </td>
+            </tr>
+            </tbody>
+        </table>
+    </div>
+
+    <th:block th:insert="~{fragments/pagination :: pagination(${pageInfo})}" />
+</th:block>
+
+</html>

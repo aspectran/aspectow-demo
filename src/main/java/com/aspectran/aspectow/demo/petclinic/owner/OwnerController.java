@@ -15,6 +15,11 @@
  */
 package com.aspectran.aspectow.demo.petclinic.owner;
 
+import com.aspectran.aspectow.demo.petclinic.account.ClinicSessionHolder;
+import com.aspectran.aspectow.demo.petclinic.account.ClinicUserDao;
+import com.aspectran.aspectow.demo.petclinic.appointment.AppointmentDao;
+import com.aspectran.aspectow.demo.petclinic.billing.InvoiceDao;
+import com.aspectran.aspectow.demo.petclinic.billing.PaymentDao;
 import com.aspectran.aspectow.demo.petclinic.common.validation.DefaultValidator;
 import com.aspectran.aspectow.demo.petclinic.common.validation.ValidationResult;
 import com.aspectran.core.activity.Translet;
@@ -43,11 +48,40 @@ public class OwnerController {
 
     private final OwnerDao ownerDao;
 
+    private final VaccinationDao vaccinationDao;
+
+    private final AppointmentDao appointmentDao;
+
+    private final VisitDao visitDao;
+
+    private final InvoiceDao invoiceDao;
+
+    private final PaymentDao paymentDao;
+
+    private final ClinicUserDao clinicUserDao;
+
+    private final ClinicSessionHolder clinicSessionHolder;
+
     private final DefaultValidator validator;
 
 	@Autowired
-    public OwnerController(OwnerDao ownerDao, DefaultValidator validator) {
+    public OwnerController(OwnerDao ownerDao,
+                           VaccinationDao vaccinationDao,
+                           AppointmentDao appointmentDao,
+                           VisitDao visitDao,
+                           InvoiceDao invoiceDao,
+                           PaymentDao paymentDao,
+                           ClinicUserDao clinicUserDao,
+                           ClinicSessionHolder clinicSessionHolder,
+                           DefaultValidator validator) {
         this.ownerDao = ownerDao;
+        this.vaccinationDao = vaccinationDao;
+        this.appointmentDao = appointmentDao;
+        this.visitDao = visitDao;
+        this.invoiceDao = invoiceDao;
+        this.paymentDao = paymentDao;
+        this.clinicUserDao = clinicUserDao;
+        this.clinicSessionHolder = clinicSessionHolder;
         this.validator = validator;
 	}
 
@@ -96,12 +130,14 @@ public class OwnerController {
     @RequestToGet("/owners/new")
     @Dispatch("owners/createOrUpdateOwnerForm")
     public void initCreationForm(@NonNull Translet translet) {
+        clinicSessionHolder.requireStaff();
         Owner owner = new Owner();
         translet.setAttribute("owner", owner);
     }
 
     @RequestToPost("/owners/new")
     public void processCreationForm(@NonNull Translet translet, Owner owner, Integer page) {
+        clinicSessionHolder.requireStaff();
         ValidationResult result = validator.validate(owner);
         if (result.hasErrors()) {
             translet.setAttribute("errors", result.getErrors());
@@ -122,11 +158,13 @@ public class OwnerController {
     @Request("/owners/${ownerId}/edit")
     @Dispatch("owners/createOrUpdateOwnerForm")
 	public void initUpdateOwnerForm(@NonNull Translet translet, @NonNull Integer ownerId) {
+        clinicSessionHolder.assertOwnerAccess(ownerId);
         showOwner(translet, ownerId);
 	}
 
     @RequestToPost("/owners/${ownerId}/edit")
 	public void processUpdateOwnerForm(@NonNull Translet translet, Owner owner, @NonNull Integer ownerId, Integer page) {
+        clinicSessionHolder.assertOwnerAccess(ownerId);
         ValidationResult result = validator.validate(owner);
         if (result.hasErrors()) {
             translet.setAttribute("errors", result.getErrors());
@@ -147,8 +185,19 @@ public class OwnerController {
 
     @RequestToPost("/owners/${ownerId}/delete")
     public void deleteOwner(@NonNull Translet translet, @NonNull Integer ownerId, Integer page) {
+        clinicSessionHolder.requireAdmin();
         Owner owner = ownerDao.findById(ownerId);
         if (owner != null) {
+            clinicUserDao.unlinkOwner(ownerId);
+            List<Integer> petIds = owner.getPets().stream().map(Pet::getId).toList();
+            List<Integer> visitIds = visitDao.findIdsByPetIds(petIds);
+            List<Integer> invoiceIds = invoiceDao.findIdsByOwnerId(ownerId);
+            paymentDao.deleteByInvoiceIds(invoiceIds);
+            invoiceDao.deleteByIds(invoiceIds);
+            visitDao.deleteItemsByVisitIds(visitIds);
+            visitDao.clearAppointmentReferenceByOwnerId(ownerId);
+            appointmentDao.deleteByOwnerId(ownerId);
+            vaccinationDao.deleteByPetIds(petIds);
             ownerDao.delete(owner);
             translet.getOutputFlashMap().put("message", "Owner Deleted");
         }

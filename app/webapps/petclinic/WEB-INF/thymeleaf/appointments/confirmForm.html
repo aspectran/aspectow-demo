@@ -1,0 +1,90 @@
+<!DOCTYPE html>
+<html xmlns:th="https://www.thymeleaf.org"
+      th:replace="~{fragments/layout :: layout(~{::content}, 'appointments')}">
+
+<th:block th:fragment="content">
+    <div class="row justify-content-center">
+        <div class="col-lg-8">
+            <div class="card shadow-sm">
+                <div class="card-header py-3">
+                    <h2 class="h4 mb-0">
+                        <i class="bi bi-check2-square me-2" aria-hidden="true"></i>
+                        <span th:text="#{appointment.confirm.title}">Confirm Appointment Details</span>
+                    </h2>
+                </div>
+                <div class="card-body p-4">
+                    <p class="text-body-secondary mb-4" th:text="#{appointment.confirm.subtitle}">
+                        Please verify your appointment information before final submission.
+                    </p>
+
+                    <table class="table table-striped align-middle mb-4">
+                        <colgroup>
+                            <col style="width: 30%;">
+                            <col>
+                        </colgroup>
+                        <tbody class="table-group-divider">
+                        <tr>
+                            <th>Owner</th>
+                            <td class="fw-semibold" th:text="${owner.firstName + ' ' + owner.lastName}">Owner</td>
+                        </tr>
+                        <tr>
+                            <th>Pet</th>
+                            <td>
+                                <span class="fw-semibold" th:text="${pet.name}">Leo</span>
+                                <span class="badge bg-info-subtle text-info-emphasis border border-info-subtle ms-1" th:text="${pet.type}">cat</span>
+                            </td>
+                        </tr>
+                        <tr>
+                            <th th:text="#{appointment.vet}">Veterinarian</th>
+                            <td th:text="${'Dr. ' + vet.firstName + ' ' + vet.lastName}">Dr. James Carter</td>
+                        </tr>
+                        <tr>
+                            <th th:text="#{appointment.service}">Medical Service</th>
+                            <td>
+                                <span th:if="${service != null}"
+                                      th:text="${service.name + ' ($' + #numbers.formatDecimal(service.unitPrice, 1, 'COMMA', 2, 'POINT') + ')'}"></span>
+                                <span th:if="${service == null}" class="text-body-secondary">General Consultation</span>
+                            </td>
+                        </tr>
+                        <tr>
+                            <th th:text="#{appointment.dateTime}">Date &amp; Time</th>
+                            <td class="font-monospace fw-bold">
+                                <span th:text="${#temporals.format(form.appointmentDate, 'yyyy-MM-dd')}">2026-12-28</span>
+                                <span class="ms-2" th:text="${form.appointmentTime}">10:00</span>
+                            </td>
+                        </tr>
+                        <tr>
+                            <th th:text="#{appointment.reason}">Reason</th>
+                            <td>
+                                <span th:if="${form.urgent}" class="badge bg-danger me-2">URGENT</span>
+                                <span th:text="${form.reason}">Reason</span>
+                            </td>
+                        </tr>
+                        </tbody>
+                    </table>
+
+                    <form th:action="@{/appointments/submit}" method="post" class="d-flex flex-wrap gap-2">
+                        <input type="hidden" name="ownerId" th:value="${form.ownerId}"/>
+                        <input type="hidden" name="petId" th:value="${form.petId}"/>
+                        <input type="hidden" name="vetId" th:value="${form.vetId}"/>
+                        <input type="hidden" name="serviceId" th:value="${form.serviceId}" th:if="${form.serviceId != null}"/>
+                        <input type="hidden" name="appointmentDate" th:value="${form.appointmentDate}"/>
+                        <input type="hidden" name="appointmentTime" th:value="${form.appointmentTime}"/>
+                        <input type="hidden" name="reason" th:value="${form.reason}"/>
+                        <input type="hidden" name="urgent" th:value="${form.urgent}"/>
+
+                        <button type="submit" class="btn btn-success">
+                            <i class="bi bi-calendar-check me-1" aria-hidden="true"></i>
+                            <span th:text="#{appointment.confirm.submit}">Confirm Booking</span>
+                        </button>
+                        <button type="button" class="btn btn-outline-secondary" onclick="history.back();">
+                            <i class="bi bi-arrow-left me-1" aria-hidden="true"></i>Back &amp; Edit
+                        </button>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</th:block>
+
+</html>

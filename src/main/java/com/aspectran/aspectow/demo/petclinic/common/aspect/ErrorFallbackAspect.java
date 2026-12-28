@@ -27,7 +27,7 @@ import org.slf4j.LoggerFactory;
 
 @Component
 @Bean
-@Aspect("errorFallbackAspect")
+@Aspect(id = "errorFallbackAspect", order = 100)
 public class ErrorFallbackAspect {
 
     private static final Logger logger = LoggerFactory.getLogger(ErrorFallbackAspect.class);

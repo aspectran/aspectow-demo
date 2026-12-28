@@ -23,6 +23,8 @@ import com.aspectran.core.component.bean.annotation.Component;
 import com.aspectran.utils.StringUtils;
 import org.jspecify.annotations.NonNull;
 
+import java.math.BigDecimal;
+
 /**
  * <code>Validator</code> for <code>Pet</code> forms.
  * <p>
@@ -55,6 +57,11 @@ public class PetValidator extends CustomValidator<Pet> {
 		// birth date validation
 		if (pet.getBirthDate() == null) {
             result.putError("birthDate", translet.getMessage(REQUIRED, REQUIRED));
+		}
+
+		// weight validation
+		if (pet.getWeightKg() != null && pet.getWeightKg().compareTo(BigDecimal.ZERO) <= 0) {
+			result.putError("weightKg", translet.getMessage("pet.validation.weightPositive", "must be greater than 0"));
 		}
 	}
 

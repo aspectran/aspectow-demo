@@ -31,6 +31,42 @@
   border-radius: var(--bs-border-radius);
 }
 
+.petclinic .petclinic-topbar {
+  position: relative;
+  z-index: 1020;
+}
+
+.petclinic .petclinic-topbar .btn,
+.petclinic .petclinic-topbar .btn-group > .btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  height: 1.875rem;
+  padding: 0 0.55rem;
+  font-size: 0.8125rem;
+  line-height: 1;
+  gap: 0.35rem;
+}
+
+.petclinic .petclinic-topbar .dropdown-toggle-split {
+  padding-left: 0.4rem;
+  padding-right: 0.4rem;
+}
+
+.petclinic .petclinic-topbar .dropdown-toggle .badge {
+  display: inline-flex;
+  align-items: center;
+  line-height: 1;
+  padding: 0.2rem 0.42rem;
+  font-size: 0.6875rem;
+  font-weight: 600;
+  vertical-align: middle;
+}
+
+.petclinic .petclinic-topbar .dropdown-toggle::after {
+  margin-left: 0.15rem;
+}
+
 .petclinic .navbar {
   background-color: #353b3e;
   margin-bottom: 0;
@@ -45,6 +81,7 @@
   height: 46px;
   display: inline-block;
   text-decoration: none;
+  flex-shrink: 0;
 }
 
 .petclinic .navbar a.navbar-brand span {
@@ -61,9 +98,10 @@
 }
 
 .petclinic .navbar .navbar-nav > li > a {
-  font-size: 0.95rem;
+  font-size: 0.875rem;
   font-weight: 600;
-  padding: 1.25rem 1.15rem;
+  padding: 1.05rem 0.9rem;
+  white-space: nowrap;
   transition: background-color 0.15s ease-in-out, color 0.15s ease-in-out;
   text-transform: uppercase;
 }

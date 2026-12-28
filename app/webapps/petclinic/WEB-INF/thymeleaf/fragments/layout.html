@@ -4,12 +4,13 @@
       th:fragment="layout (template, menu)">
 
 <th:block th:fragment="content">
+    <!-- Main Navigation Bar -->
     <nav class="navbar navbar-expand-lg navbar-dark py-md-2 py-lg-0 ps-2 ps-lg-3" role="navigation">
       <a class="navbar-brand mx-sm-auto ms-md-2" th:href="@{/}"><span></span></a>
       <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#main-navbar" aria-controls="main-navbar" aria-expanded="false" aria-label="Toggle navigation">
         <span class="navbar-toggler-icon"></span>
       </button>
-      <div class="collapse navbar-collapse ps-lg-4" id="main-navbar">
+      <div class="collapse navbar-collapse ps-lg-3" id="main-navbar">
 
         <ul class="navbar-nav me-auto" th:remove="all">
 
@@ -22,40 +23,191 @@
 
         </ul>
 
-        <ul class="nav navbar-nav">
+        <ul class="nav navbar-nav me-auto">
 
-          <li th:replace="~{::menuItem ('/','home','Home page','house-door','Home')}">
+          <li th:replace="~{::menuItem ('/','home','Home dashboard','house-door',#{nav.home})}">
             <i class="bi bi-house-door me-1" aria-hidden="true"></i>
             <span>Home</span>
           </li>
 
-          <li th:replace="~{::menuItem ('/owners/find','owners','Find owners','search','Find owners')}">
+          <th:block th:if="${clinicSession != null and clinicSession.owner and clinicSession.ownerId != null}">
+            <li th:replace="~{::menuItem ('/owners/' + ${clinicSession?.ownerId},'myPets','My Pets','heart',#{nav.myPets})}">
+              <i class="bi bi-heart me-1" aria-hidden="true"></i>
+              <span>My Pets</span>
+            </li>
+          </th:block>
+
+          <th:block th:if="${clinicSession == null or clinicSession.owner}">
+            <li th:replace="~{::menuItem (${clinicSession != null and clinicSession.authenticated ? '/appointments' : '/appointments/new'},'appointments','Appointments','calendar-check',#{nav.appointments})}">
+              <i class="bi bi-calendar-check me-1" aria-hidden="true"></i>
+              <span>Appointments</span>
+            </li>
+          </th:block>
+
+          <th:block th:if="${clinicSession != null and clinicSession.staff}">
+            <li th:replace="~{::menuItem ('/desk/appointments','desk','Clinic Desk Board','hospital',#{nav.desk})}">
+              <i class="bi bi-hospital me-1" aria-hidden="true"></i>
+              <span>Clinic Desk</span>
+            </li>
+          </th:block>
+
+          <th:block th:if="${clinicSession != null and clinicSession.authenticated}">
+            <li th:replace="~{::menuItem ('/billing/invoices','billing','Invoices & Billing','receipt-cutoff',#{nav.billing})}">
+              <i class="bi bi-receipt-cutoff me-1" aria-hidden="true"></i>
+              <span>Billing</span>
+            </li>
+          </th:block>
+
+          <li th:replace="~{::menuItem ('/owners/find','owners','Find owners','search',#{nav.owners})}">
             <i class="bi bi-search me-1" aria-hidden="true"></i>
             <span>Find owners</span>
           </li>
 
-          <li th:replace="~{::menuItem ('/vets.html','vets','Veterinarians','heart-pulse','Veterinarians')}">
+          <li th:replace="~{::menuItem ('/vets.html','vets','Veterinarians','heart-pulse',#{nav.vets})}">
             <i class="bi bi-heart-pulse me-1" aria-hidden="true"></i>
             <span>Veterinarians</span>
           </li>
 
-          <li th:replace="~{::menuItem ('/oups','error','Trigger a RuntimeException to see how it is handled','exclamation-triangle','Error')}">
-            <i class="bi bi-exclamation-triangle me-1" aria-hidden="true"></i>
-            <span>Error</span>
+          <li th:replace="~{::menuItem ('/services','services','Medical Services & Fee Schedule','clipboard2-pulse',#{nav.services})}">
+            <i class="bi bi-clipboard2-pulse me-1" aria-hidden="true"></i>
+            <span>Services</span>
           </li>
 
-          <li class="nav-item">
-            <a th:if="${#{currentEnvironment}.acceptsProfiles('prod')}" class="nav-link text-warning" href="https://public.aspectran.com/monitoring/#petclinic" target="_blank" title="Real-time logs, metrics, and traffic monitoring">
-              <i class="bi bi-speedometer2 me-1" aria-hidden="true"></i><span>Monitoring</span>
-            </a>
-            <a th:if="${#{currentEnvironment}.acceptsProfiles('!prod')}" class="nav-link text-warning" th:href="@{/../monitoring/#petclinic}" target="_blank" title="Real-time logs, metrics, and traffic monitoring">
-              <i class="bi bi-speedometer2 me-1" aria-hidden="true"></i><span>Monitoring</span>
-            </a>
-          </li>
+          <th:block th:if="${clinicSession != null and clinicSession.admin}">
+            <li th:replace="~{::menuItem ('/admin/codes','admin','Master Data & Schedules','sliders2',#{nav.admin})}">
+              <i class="bi bi-sliders2 me-1" aria-hidden="true"></i>
+              <span>Admin</span>
+            </li>
+          </th:block>
 
         </ul>
       </div>
     </nav>
+
+    <!-- Sub Utility Bar (Theme-adaptive) -->
+    <div class="petclinic-topbar bg-body-tertiary border d-print-none px-3 px-lg-4 py-2">
+      <div class="d-flex flex-wrap justify-content-between align-items-center gap-2">
+        <div class="d-flex align-items-center gap-3 small">
+          <span class="text-body-secondary d-none d-sm-inline">
+            <i class="bi bi-hospital me-1" aria-hidden="true"></i>
+            <span th:text="#{dashboard.hero.title}">Aspectran PetClinic Portal &amp; EMR</span>
+          </span>
+          <a th:if="${#{currentEnvironment}.acceptsProfiles('prod')}" class="text-warning-emphasis text-decoration-none fw-medium"
+             href="https://public.aspectran.com/monitoring/#petclinic" target="_blank"
+             title="Real-time logs, metrics, and traffic monitoring">
+            <i class="bi bi-speedometer2 me-1" aria-hidden="true"></i><span>Monitoring</span>
+          </a>
+          <a th:if="${#{currentEnvironment}.acceptsProfiles('!prod')}" class="text-warning-emphasis text-decoration-none fw-medium"
+             th:href="@{/../monitoring/#petclinic}" target="_blank"
+             title="Real-time logs, metrics, and traffic monitoring">
+            <i class="bi bi-speedometer2 me-1" aria-hidden="true"></i><span>Monitoring</span>
+          </a>
+        </div>
+
+        <div class="d-flex align-items-center gap-2 ms-auto">
+          <div class="btn-group btn-group-sm" role="group" aria-label="Language">
+            <a class="btn btn-outline-secondary"
+               th:classappend="${#locale.language == 'en'} ? 'active'"
+               th:href="@{''(locale='en')}">EN</a>
+            <a class="btn btn-outline-secondary"
+               th:classappend="${#locale.language == 'ko'} ? 'active'"
+               th:href="@{''(locale='ko')}">KO</a>
+          </div>
+
+          <th:block th:if="${clinicSession == null or !clinicSession.authenticated}">
+            <div class="btn-group btn-group-sm">
+              <a class="btn btn-outline-secondary" th:href="@{/account/login}">
+                <i class="bi bi-box-arrow-in-right me-1" aria-hidden="true"></i>
+                <span th:text="#{account.login.title}">Sign In</span>
+              </a>
+              <button type="button" class="btn btn-outline-secondary dropdown-toggle dropdown-toggle-split"
+                      data-bs-toggle="dropdown" aria-expanded="false" aria-label="Quick Demo Login">
+                <span class="visually-hidden">Toggle Demo Role Menu</span>
+              </button>
+              <ul class="dropdown-menu dropdown-menu-end shadow">
+                <li class="dropdown-header" th:text="#{account.demo.title}">One-Click Demo Role Login</li>
+                <li>
+                  <form th:action="@{/account/demo-login}" method="post" class="m-0">
+                    <input type="hidden" name="username" value="george"/>
+                    <button type="submit" class="dropdown-item">Demo: George (Owner)</button>
+                  </form>
+                </li>
+                <li>
+                  <form th:action="@{/account/demo-login}" method="post" class="m-0">
+                    <input type="hidden" name="username" value="helen"/>
+                    <button type="submit" class="dropdown-item">Demo: Dr. Helen (Vet)</button>
+                  </form>
+                </li>
+                <li>
+                  <form th:action="@{/account/demo-login}" method="post" class="m-0">
+                    <input type="hidden" name="username" value="admin"/>
+                    <button type="submit" class="dropdown-item">Demo: Admin</button>
+                  </form>
+                </li>
+              </ul>
+            </div>
+            <a class="btn btn-primary btn-sm" th:href="@{/account/register}">
+              <i class="bi bi-person-plus me-1" aria-hidden="true"></i>
+              <span th:text="#{nav.register}">Sign Up</span>
+            </a>
+          </th:block>
+
+          <div th:if="${clinicSession != null and clinicSession.authenticated}" class="dropdown">
+            <button class="btn btn-outline-secondary btn-sm dropdown-toggle"
+                    type="button" data-bs-toggle="dropdown" aria-expanded="false">
+              <i class="bi bi-person-circle" aria-hidden="true"></i>
+              <span th:text="${clinicSession.displayName}">User</span>
+              <span class="badge border" th:classappend="${clinicSession.role.badgeClass}"
+                    th:text="${clinicSession.role.name()}">OWNER</span>
+            </button>
+            <ul class="dropdown-menu dropdown-menu-end shadow">
+              <li class="dropdown-header">
+                Signed in as <strong th:text="${clinicSession.username}">username</strong>
+              </li>
+              <li><hr class="dropdown-divider"/></li>
+              <li>
+                <a class="dropdown-item" th:href="@{/account/profile}">
+                  <i class="bi bi-person-gear me-2" aria-hidden="true"></i>My Profile
+                </a>
+              </li>
+              <li th:if="${clinicSession.owner and clinicSession.ownerId != null}">
+                <a class="dropdown-item" th:href="@{/owners/__${clinicSession.ownerId}__}">
+                  <i class="bi bi-heart me-2" aria-hidden="true"></i>My Pets
+                </a>
+              </li>
+              <li th:if="${clinicSession.owner}">
+                <a class="dropdown-item" th:href="@{/appointments}">
+                  <i class="bi bi-calendar-check me-2" aria-hidden="true"></i>My Appointments
+                </a>
+              </li>
+              <li th:if="${clinicSession.staff}">
+                <a class="dropdown-item" th:href="@{/desk/appointments}">
+                  <i class="bi bi-hospital me-2" aria-hidden="true"></i>Clinic Desk
+                </a>
+              </li>
+              <li>
+                <a class="dropdown-item" th:href="@{/billing/invoices}">
+                  <i class="bi bi-receipt-cutoff me-2" aria-hidden="true"></i>Invoices &amp; Billing
+                </a>
+              </li>
+              <li th:if="${clinicSession.admin}">
+                <a class="dropdown-item" th:href="@{/admin/codes}">
+                  <i class="bi bi-sliders2 me-2" aria-hidden="true"></i>Master Data &amp; Schedules
+                </a>
+              </li>
+              <li><hr class="dropdown-divider"/></li>
+              <li>
+                <form th:action="@{/account/logout}" method="post" class="m-0">
+                  <button type="submit" class="dropdown-item text-danger">
+                    <i class="bi bi-box-arrow-right me-2" aria-hidden="true"></i>Sign Out
+                  </button>
+                </form>
+              </li>
+            </ul>
+          </div>
+        </div>
+      </div>
+    </div>
     <div class="container py-4 px-3 px-lg-4 xd-container">
 
         <th:block th:insert="${template}" />

@@ -24,6 +24,7 @@ import com.aspectran.jpa.repository.PageQuery;
 import com.querydsl.jpa.JPQLQuery;
 import org.jspecify.annotations.NonNull;
 
+import java.util.Collections;
 import java.util.List;
 
 /**
@@ -48,7 +49,13 @@ public class VetDao {
     }
 
     public Vet findById(int id) {
-        return entityQuery.find(Vet.class, id);
+        QVet vet = QVet.vet;
+        QSpecialty specialty = QSpecialty.specialty;
+        return entityQuery
+                .selectFrom(vet)
+                .leftJoin(vet.specialties, specialty).fetchJoin()
+                .where(vet.id.eq(id))
+                .fetchOne();
     }
 
     public List<Specialty> findSpecialties() {
@@ -67,15 +74,16 @@ public class VetDao {
         QVet vet = QVet.vet;
         QSpecialty specialty = QSpecialty.specialty;
 
-        JPQLQuery<Vet> contentQuery = entityQuery
-                .selectDistinct(vet)
-                .from(vet);
-
+        JPQLQuery<Integer> idQuery;
         JPQLQuery<Long> countQuery;
 
         if (specialtyId != null) {
-            contentQuery.innerJoin(vet.specialties, specialty)
-                    .where(specialty.id.eq(specialtyId));
+            idQuery = entityQuery
+                    .selectDistinct(vet.id)
+                    .from(vet)
+                    .innerJoin(vet.specialties, specialty)
+                    .where(specialty.id.eq(specialtyId))
+                    .orderBy(vet.id.desc());
 
             countQuery = entityQuery
                     .select(vet.countDistinct())
@@ -83,14 +91,28 @@ public class VetDao {
                     .innerJoin(vet.specialties, specialty)
                     .where(specialty.id.eq(specialtyId));
         } else {
+            idQuery = entityQuery
+                    .select(vet.id)
+                    .from(vet)
+                    .orderBy(vet.id.desc());
+
             countQuery = entityQuery
                     .select(vet.count())
                     .from(vet);
         }
 
-        contentQuery.orderBy(vet.id.desc());
+        List<Integer> vetIds = QuerydslPagingSupport.fetch(idQuery, countQuery, pageQuery);
+        if (vetIds.isEmpty()) {
+            return Collections.emptyList();
+        }
 
-        return QuerydslPagingSupport.fetch(contentQuery, countQuery, pageQuery);
+        return entityQuery
+                .selectDistinct(vet)
+                .from(vet)
+                .leftJoin(vet.specialties, specialty).fetchJoin()
+                .where(vet.id.in(vetIds))
+                .orderBy(vet.id.desc())
+                .fetch();
     }
 
     public void save(@NonNull Vet vet) {
@@ -103,6 +125,47 @@ public class VetDao {
 
     public void delete(@NonNull Vet vet) {
         entityQuery.remove(entityQuery.contains(vet) ? vet : entityQuery.merge(vet));
+    }
+
+    public long count() {
+        QVet vet = QVet.vet;
+        Long count = entityQuery
+                .select(vet.count())
+                .from(vet)
+                .fetchOne();
+        return (count != null ? count : 0L);
+    }
+
+    public Specialty findSpecialtyById(int id) {
+        QSpecialty specialty = QSpecialty.specialty;
+        return entityQuery
+                .selectFrom(specialty)
+                .where(specialty.id.eq(id))
+                .fetchOne();
+    }
+
+    public long countVetsBySpecialtyId(int specialtyId) {
+        QVet vet = QVet.vet;
+        QSpecialty specialty = QSpecialty.specialty;
+        Long count = entityQuery
+                .select(vet.countDistinct())
+                .from(vet)
+                .innerJoin(vet.specialties, specialty)
+                .where(specialty.id.eq(specialtyId))
+                .fetchOne();
+        return (count != null ? count : 0L);
+    }
+
+    public void saveSpecialty(@NonNull Specialty specialty) {
+        if (specialty.isNew()) {
+            entityQuery.persist(specialty);
+        } else {
+            entityQuery.merge(specialty);
+        }
+    }
+
+    public void deleteSpecialty(@NonNull Specialty specialty) {
+        entityQuery.remove(entityQuery.contains(specialty) ? specialty : entityQuery.merge(specialty));
     }
 
 }

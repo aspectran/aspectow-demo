@@ -24,6 +24,7 @@ import jakarta.persistence.JoinTable;
 import jakarta.persistence.ManyToMany;
 import jakarta.persistence.Table;
 import jakarta.xml.bind.annotation.XmlElement;
+import org.hibernate.annotations.BatchSize;
 import org.jspecify.annotations.NonNull;
 
 import java.util.ArrayList;
@@ -45,9 +46,10 @@ import java.util.Set;
 @SuppressWarnings("serial")
 public class Vet extends Person {
 
-    @ManyToMany(fetch = FetchType.EAGER)
+    @ManyToMany(fetch = FetchType.LAZY)
     @JoinTable(name = "vet_specialties", joinColumns = @JoinColumn(name = "vet_id"),
             inverseJoinColumns = @JoinColumn(name = "specialty_id"))
+    @BatchSize(size = 50)
     private Set<Specialty> specialties;
 
     protected Set<Specialty> getSpecialtiesInternal() {

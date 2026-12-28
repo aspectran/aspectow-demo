@@ -1,0 +1,100 @@
+<!DOCTYPE html>
+<html xmlns:th="https://www.thymeleaf.org"
+      th:replace="~{fragments/layout :: layout(~{::content}, 'account')}">
+
+<th:block th:fragment="content">
+    <th:block th:insert="~{fragments/alert}" />
+
+    <div class="d-flex flex-wrap justify-content-between align-items-center mb-3 gap-2">
+        <h2 class="h3 mb-0">
+            <i class="bi bi-person-circle me-2" aria-hidden="true"></i>
+            <span th:text="#{account.profile.title}">My Profile</span>
+            <span class="badge border fs-6 ms-2" th:classappend="${user.role.badgeClass}"
+                  th:text="#{${user.role.messageKey}(${user.role.label})}">Role</span>
+        </h2>
+        <div class="d-flex gap-2">
+            <a th:if="${owner != null}" th:href="@{/owners/__${owner.id}__}" class="btn btn-outline-primary btn-sm">
+                <i class="bi bi-heart me-1" aria-hidden="true"></i>My Pets
+            </a>
+        </div>
+    </div>
+
+    <div class="row g-4">
+        <div class="col-lg-7">
+            <div class="card shadow-sm">
+                <div class="card-header py-3">
+                    <h3 class="h5 mb-0" th:text="#{account.profile.infoTitle}">Account &amp; Contact Details</h3>
+                </div>
+                <div class="card-body p-4">
+                    <form th:action="@{/account/profile}" method="post">
+                        <div class="row mb-3">
+                            <label class="col-sm-3 col-form-label fw-semibold text-sm-end" th:text="#{account.username}">Username</label>
+                            <div class="col-sm-9">
+                                <span class="form-control-plaintext font-monospace fw-bold" th:text="${user.username}">username</span>
+                            </div>
+                        </div>
+
+                        <input th:replace="~{fragments/inputField :: input ('text', #{account.displayName}, 'displayName', ${profileForm.displayName})}"/>
+                        <input th:replace="~{fragments/inputField :: input ('email', #{owner.email}, 'email', ${profileForm.email})}"/>
+
+                        <th:block th:if="${owner != null}">
+                            <hr class="my-4"/>
+                            <input th:replace="~{fragments/inputField :: input ('text', 'First Name', 'firstName', ${profileForm.firstName})}"/>
+                            <input th:replace="~{fragments/inputField :: input ('text', 'Last Name', 'lastName', ${profileForm.lastName})}"/>
+                            <input th:replace="~{fragments/inputField :: input ('text', 'Address', 'address', ${profileForm.address})}"/>
+                            <input th:replace="~{fragments/inputField :: input ('text', 'City', 'city', ${profileForm.city})}"/>
+                            <input th:replace="~{fragments/inputField :: input ('text', 'Telephone', 'telephone', ${profileForm.telephone})}"/>
+                        </th:block>
+
+                        <div class="row mt-4">
+                            <div class="col-sm-9 offset-sm-3">
+                                <button type="submit" class="btn btn-primary">
+                                    <i class="bi bi-check-lg me-1" aria-hidden="true"></i>
+                                    <span th:text="#{account.profile.save}">Save Profile</span>
+                                </button>
+                            </div>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-lg-5">
+            <div class="card shadow-sm">
+                <div class="card-header py-3">
+                    <h3 class="h5 mb-0" th:text="#{account.password.title}">Change Password</h3>
+                </div>
+                <div class="card-body p-4">
+                    <form th:action="@{/account/password}" method="post">
+                        <div class="mb-3" th:with="valid=${errors == null || !errors.containsKey('currentPassword')}">
+                            <label for="currentPassword" class="form-label fw-semibold" th:text="#{account.password.current}">Current Password</label>
+                            <input type="password" class="form-control" th:classappend="${!valid ? 'is-invalid' : ''}"
+                                   id="currentPassword" name="currentPassword"/>
+                            <div th:if="${!valid}" class="invalid-feedback" th:text="${errors['currentPassword']}">Error</div>
+                        </div>
+                        <div class="mb-3" th:with="valid=${errors == null || !errors.containsKey('newPassword')}">
+                            <label for="newPassword" class="form-label fw-semibold" th:text="#{account.password.new}">New Password</label>
+                            <input type="password" class="form-control" th:classappend="${!valid ? 'is-invalid' : ''}"
+                                   id="newPassword" name="newPassword"/>
+                            <div th:if="${!valid}" class="invalid-feedback" th:text="${errors['newPassword']}">Error</div>
+                        </div>
+                        <div class="mb-3" th:with="valid=${errors == null || !errors.containsKey('repeatedPassword')}">
+                            <label for="repeatedPassword" class="form-label fw-semibold" th:text="#{account.confirmPassword}">Confirm Password</label>
+                            <input type="password" class="form-control" th:classappend="${!valid ? 'is-invalid' : ''}"
+                                   id="repeatedPassword" name="repeatedPassword"/>
+                            <div th:if="${!valid}" class="invalid-feedback" th:text="${errors['repeatedPassword']}">Error</div>
+                        </div>
+                        <div class="d-grid mt-4">
+                            <button type="submit" class="btn btn-outline-primary">
+                                <i class="bi bi-key me-1" aria-hidden="true"></i>
+                                <span th:text="#{account.password.submit}">Update Password</span>
+                            </button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</th:block>
+
+</html>

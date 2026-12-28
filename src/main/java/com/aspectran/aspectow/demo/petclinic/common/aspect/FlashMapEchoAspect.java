@@ -32,9 +32,16 @@ import org.jspecify.annotations.NonNull;
                 MethodType.GET
         },
         pointcut = {
+                "+: /",
+                "+: /account/**",
+                "+: /appointments/**",
+                "+: /desk/**",
+                "+: /billing/**",
+                "+: /admin/**",
                 "+: /owners/**",
                 "+: /vets.html",
-                "+: /vets/**"
+                "+: /vets/**",
+                "+: /services/**"
         }
 )
 public class FlashMapEchoAspect {

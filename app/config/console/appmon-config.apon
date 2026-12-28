@@ -127,6 +127,9 @@ app: {
     event: {
         id: session
         target: tow.server/petclinic
+        parameters: {
+            usernameAttribute: clinicSession.username
+        }
     }
     metric: {
         id: petclinic-cp

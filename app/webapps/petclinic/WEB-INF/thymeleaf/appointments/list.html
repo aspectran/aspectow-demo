@@ -1,0 +1,95 @@
+<!DOCTYPE html>
+<html xmlns:th="https://www.thymeleaf.org"
+      th:replace="~{fragments/layout :: layout(~{::content}, 'appointments')}">
+
+<th:block th:fragment="content">
+    <th:block th:insert="~{fragments/alert}" />
+
+    <div class="d-flex flex-wrap justify-content-between align-items-center mb-3 gap-2">
+        <h2 class="h3 mb-0">
+            <i class="bi bi-calendar-week me-2" aria-hidden="true"></i>
+            <span th:text="#{appointment.my.title}">My Appointments</span>
+            <span class="badge bg-secondary-subtle text-body-secondary fs-6 ms-2 fw-normal">
+                Total: <span th:text="${pageInfo.totalElements}">0</span>
+            </span>
+        </h2>
+        <a class="btn btn-success btn-sm" th:href="@{/appointments/new}">
+            <i class="bi bi-calendar-plus me-1" aria-hidden="true"></i>
+            <span th:text="#{appointment.book.button}">Book Appointment</span>
+        </a>
+    </div>
+
+    <!-- Status Filter Pills -->
+    <div class="d-flex flex-wrap align-items-center gap-1 mb-3">
+        <span class="text-body-secondary small me-2"><i class="bi bi-funnel me-1" aria-hidden="true"></i>Status:</span>
+        <a class="btn btn-sm rounded-pill"
+           th:classappend="${selectedStatus == null} ? 'btn-primary' : 'btn-outline-secondary'"
+           th:href="@{/appointments}">All</a>
+        <a th:each="st : ${statuses}"
+           class="btn btn-sm rounded-pill"
+           th:classappend="${selectedStatus == st} ? 'btn-primary' : 'btn-outline-secondary'"
+           th:href="@{/appointments(status=${st.name()})}"
+           th:text="#{${st.messageKey}(${st.label})}">Status</a>
+    </div>
+
+    <div class="table-responsive">
+        <table class="table table-striped table-hover align-middle">
+            <thead>
+            <tr>
+                <th>Booking #</th>
+                <th th:text="#{appointment.dateTime}">Date &amp; Time</th>
+                <th>Pet</th>
+                <th th:text="#{appointment.vet}">Veterinarian</th>
+                <th th:text="#{appointment.service}">Service</th>
+                <th>Status</th>
+                <th class="text-end">Actions</th>
+            </tr>
+            </thead>
+            <tbody class="table-group-divider">
+            <tr th:if="${#lists.isEmpty(appointments)}">
+                <td colspan="7" class="text-center py-4 text-body-secondary">
+                    <i class="bi bi-info-circle me-1" aria-hidden="true"></i>
+                    <span th:text="#{appointment.empty}">No appointments found.</span>
+                </td>
+            </tr>
+            <tr th:each="appt : ${appointments}">
+                <td class="font-monospace small fw-semibold">
+                    <a class="text-decoration-none" th:href="@{/appointments/__${appt.id}__}"
+                       th:text="${appt.appointmentNo}">APT-001</a>
+                    <span th:if="${appt.urgent}" class="badge bg-danger ms-1">URGENT</span>
+                </td>
+                <td class="font-monospace text-nowrap">
+                    <span th:text="${#temporals.format(appt.appointmentDate, 'yyyy-MM-dd')}">2026-12-28</span>
+                    <span class="ms-1 fw-semibold" th:text="${appt.appointmentTime}">09:30</span>
+                </td>
+                <td>
+                    <a class="fw-semibold text-decoration-none"
+                       th:href="@{/owners/__${appt.owner.id}__/pets/__${appt.pet.id}__}"
+                       th:text="${appt.pet.name}">Leo</a>
+                    <span class="badge bg-info-subtle text-info-emphasis border border-info-subtle ms-1"
+                          th:if="${appt.pet.type != null}" th:text="${appt.pet.type}">cat</span>
+                </td>
+                <td th:text="${'Dr. ' + appt.vet.firstName + ' ' + appt.vet.lastName}">Dr. James Carter</td>
+                <td th:text="${appt.service != null ? appt.service.name : 'General'}">General</td>
+                <td>
+                    <span class="badge border" th:classappend="${appt.status.badgeClass}"
+                          th:text="#{${appt.status.messageKey}(${appt.status.label})}">CONFIRMED</span>
+                </td>
+                <td class="text-end text-nowrap">
+                    <a class="btn btn-outline-primary btn-sm" th:href="@{/appointments/__${appt.id}__}">Details</a>
+                    <form th:if="${appt.status.cancellable}"
+                          th:action="@{/appointments/__${appt.id}__/status}" method="post" class="d-inline"
+                          onsubmit="return confirm('Cancel this appointment?');">
+                        <input type="hidden" name="targetStatus" value="CANCELLED"/>
+                        <button type="submit" class="btn btn-outline-danger btn-sm">Cancel</button>
+                    </form>
+                </td>
+            </tr>
+            </tbody>
+        </table>
+    </div>
+
+    <th:block th:insert="~{fragments/pagination :: pagination(${pageInfo})}" />
+</th:block>
+
+</html>

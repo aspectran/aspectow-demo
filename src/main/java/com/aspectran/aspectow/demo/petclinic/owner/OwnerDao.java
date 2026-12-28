@@ -24,6 +24,7 @@ import com.aspectran.jpa.repository.PageQuery;
 import com.querydsl.jpa.JPQLQuery;
 import org.jspecify.annotations.NonNull;
 
+import java.util.Collections;
 import java.util.List;
 
 /**
@@ -68,11 +69,9 @@ public class OwnerDao {
 	 */
 	public List<Owner> findByLastName(String lastName, @NonNull PageQuery pageQuery) {
         QOwner owner = QOwner.owner;
-        QPet pet = QPet.pet;
-        JPQLQuery<Owner> contentQuery = entityQuery
-                .selectDistinct(owner)
+        JPQLQuery<Integer> idQuery = entityQuery
+                .select(owner.id)
                 .from(owner)
-                .leftJoin(owner.pets, pet)
                 .where(owner.lastName.startsWith(lastName))
                 .orderBy(owner.id.desc());
 
@@ -81,7 +80,8 @@ public class OwnerDao {
                 .from(owner)
                 .where(owner.lastName.startsWith(lastName));
 
-        return QuerydslPagingSupport.fetch(contentQuery, countQuery, pageQuery);
+        List<Integer> ownerIds = QuerydslPagingSupport.fetch(idQuery, countQuery, pageQuery);
+        return fetchOwnersWithPetsByIds(ownerIds);
     }
 
 	/**
@@ -92,11 +92,16 @@ public class OwnerDao {
 	public Owner findById(int id) {
         QOwner owner = QOwner.owner;
         QPet pet = QPet.pet;
-        return entityQuery
-                .selectFrom(owner)
-                .leftJoin(owner.pets, pet)
+        QPetType petType = QPetType.petType;
+        Owner result = entityQuery
+                .selectDistinct(owner)
+                .from(owner)
+                .leftJoin(owner.pets, pet).fetchJoin()
+                .leftJoin(pet.type, petType).fetchJoin()
                 .where(owner.id.eq(id))
                 .fetchOne();
+        initializeVisits(result);
+        return result;
     }
 
 	/**
@@ -108,11 +113,30 @@ public class OwnerDao {
 	public Owner findById(int ownerId, int petId) {
         QOwner owner = QOwner.owner;
         QPet pet = QPet.pet;
-        return entityQuery
-                .selectFrom(owner)
-                .leftJoin(owner.pets, pet)
+        QPetType petType = QPetType.petType;
+        Owner result = entityQuery
+                .selectDistinct(owner)
+                .from(owner)
+                .leftJoin(owner.pets, pet).fetchJoin()
+                .leftJoin(pet.type, petType).fetchJoin()
                 .where(owner.id.eq(ownerId).and(owner.pets.any().id.eq(petId)))
                 .fetchOne();
+        initializeVisits(result);
+        return result;
+    }
+
+    private void initializeVisits(Owner owner) {
+        if (owner == null || owner.getPets().isEmpty()) {
+            return;
+        }
+        QPet pet = QPet.pet;
+        QVisit visit = QVisit.visit;
+        entityQuery
+                .selectDistinct(pet)
+                .from(pet)
+                .leftJoin(pet.visits, visit).fetchJoin()
+                .where(pet.in(owner.getPets()))
+                .fetch();
     }
 
 	/**
@@ -140,17 +164,80 @@ public class OwnerDao {
 	 **/
 	public List<Owner> findAll(@NonNull PageQuery pageQuery) {
         QOwner owner = QOwner.owner;
-        QPet pet = QPet.pet;
-        JPQLQuery<Owner> contentQuery = entityQuery
-                .selectFrom(owner)
-                .leftJoin(owner.pets, pet)
+        JPQLQuery<Integer> idQuery = entityQuery
+                .select(owner.id)
+                .from(owner)
                 .orderBy(owner.id.desc());
 
         JPQLQuery<Long> countQuery = entityQuery
                 .select(owner.count())
                 .from(owner);
 
-        return QuerydslPagingSupport.fetch(contentQuery, countQuery, pageQuery);
+        List<Integer> ownerIds = QuerydslPagingSupport.fetch(idQuery, countQuery, pageQuery);
+        return fetchOwnersWithPetsByIds(ownerIds);
+    }
+
+    public long count() {
+        QOwner owner = QOwner.owner;
+        Long count = entityQuery
+                .select(owner.count())
+                .from(owner)
+                .fetchOne();
+        return (count != null ? count : 0L);
+    }
+
+    public long countPets() {
+        QPet pet = QPet.pet;
+        Long count = entityQuery
+                .select(pet.count())
+                .from(pet)
+                .fetchOne();
+        return (count != null ? count : 0L);
+    }
+
+    public PetType findPetTypeById(int id) {
+        QPetType petType = QPetType.petType;
+        return entityQuery
+                .selectFrom(petType)
+                .where(petType.id.eq(id))
+                .fetchOne();
+    }
+
+    public long countPetsByTypeId(int typeId) {
+        QPet pet = QPet.pet;
+        Long count = entityQuery
+                .select(pet.count())
+                .from(pet)
+                .where(pet.type.id.eq(typeId))
+                .fetchOne();
+        return (count != null ? count : 0L);
+    }
+
+    public void savePetType(@NonNull PetType petType) {
+        if (petType.isNew()) {
+            entityQuery.persist(petType);
+        } else {
+            entityQuery.merge(petType);
+        }
+    }
+
+    public void deletePetType(@NonNull PetType petType) {
+        entityQuery.remove(entityQuery.contains(petType) ? petType : entityQuery.merge(petType));
+    }
+
+    private List<Owner> fetchOwnersWithPetsByIds(List<Integer> ownerIds) {
+        if (ownerIds.isEmpty()) {
+            return Collections.emptyList();
+        }
+        QOwner owner = QOwner.owner;
+        QPet pet = QPet.pet;
+        return entityQuery
+                .selectDistinct(owner)
+                .from(owner)
+                .leftJoin(owner.pets, pet).fetchJoin()
+                .where(owner.id.in(ownerIds))
+                .orderBy(owner.id.desc())
+                .fetch();
     }
 
 }

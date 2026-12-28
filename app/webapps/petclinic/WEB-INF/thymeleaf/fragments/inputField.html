@@ -9,8 +9,16 @@
           <th:block th:switch="${type}">
             <input th:case="'text'" th:id="${name}" class="form-control" th:classappend="${!valid ? 'is-invalid' : ''}"
                    type="text" th:name="${name}" th:value="${value}"/>
+            <input th:case="'password'" th:id="${name}" class="form-control" th:classappend="${!valid ? 'is-invalid' : ''}"
+                   type="password" th:name="${name}" th:value="${value}"/>
+            <input th:case="'email'" th:id="${name}" class="form-control" th:classappend="${!valid ? 'is-invalid' : ''}"
+                   type="email" th:name="${name}" th:value="${value}"/>
+            <input th:case="'number'" th:id="${name}" class="form-control" th:classappend="${!valid ? 'is-invalid' : ''}"
+                   type="number" step="0.01" th:name="${name}" th:value="${value}"/>
             <input th:case="'date'" th:id="${name}" class="form-control" th:classappend="${!valid ? 'is-invalid' : ''}"
                    type="date" th:name="${name}" th:value="${value}"/>
+            <textarea th:case="'textarea'" th:id="${name}" class="form-control" th:classappend="${!valid ? 'is-invalid' : ''}"
+                      rows="3" th:name="${name}" th:text="${value}"></textarea>
           </th:block>
           <div th:if="${!valid}" class="invalid-feedback" th:text="${errors['__${name}__']}">Error</div>
         </div>

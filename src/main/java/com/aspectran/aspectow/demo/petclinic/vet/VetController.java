@@ -15,8 +15,13 @@
  */
 package com.aspectran.aspectow.demo.petclinic.vet;
 
+import com.aspectran.aspectow.demo.petclinic.account.ClinicSessionHolder;
+import com.aspectran.aspectow.demo.petclinic.account.ClinicUserDao;
+import com.aspectran.aspectow.demo.petclinic.appointment.AppointmentDao;
 import com.aspectran.aspectow.demo.petclinic.common.validation.DefaultValidator;
 import com.aspectran.aspectow.demo.petclinic.common.validation.ValidationResult;
+import com.aspectran.aspectow.demo.petclinic.owner.VaccinationDao;
+import com.aspectran.aspectow.demo.petclinic.owner.VisitDao;
 import com.aspectran.core.activity.Translet;
 import com.aspectran.core.component.bean.annotation.Autowired;
 import com.aspectran.core.component.bean.annotation.Component;
@@ -28,6 +33,7 @@ import com.aspectran.jpa.repository.PageQuery;
 import org.jspecify.annotations.NonNull;
 
 import java.util.Collection;
+import java.util.Collections;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
@@ -43,11 +49,36 @@ public class VetController {
 
     private final VetDao vetDao;
 
+    private final VetScheduleDao vetScheduleDao;
+
+    private final AppointmentDao appointmentDao;
+
+    private final ClinicUserDao clinicUserDao;
+
+    private final VaccinationDao vaccinationDao;
+
+    private final VisitDao visitDao;
+
+    private final ClinicSessionHolder clinicSessionHolder;
+
     private final DefaultValidator validator;
 
     @Autowired
-    public VetController(VetDao vetDao, DefaultValidator validator) {
+    public VetController(VetDao vetDao,
+                         VetScheduleDao vetScheduleDao,
+                         AppointmentDao appointmentDao,
+                         ClinicUserDao clinicUserDao,
+                         VaccinationDao vaccinationDao,
+                         VisitDao visitDao,
+                         ClinicSessionHolder clinicSessionHolder,
+                         DefaultValidator validator) {
         this.vetDao = vetDao;
+        this.vetScheduleDao = vetScheduleDao;
+        this.appointmentDao = appointmentDao;
+        this.clinicUserDao = clinicUserDao;
+        this.vaccinationDao = vaccinationDao;
+        this.visitDao = visitDao;
+        this.clinicSessionHolder = clinicSessionHolder;
         this.validator = validator;
     }
 
@@ -62,7 +93,13 @@ public class VetController {
             listVets = vetDao.findAll(pageQuery, specialtyId);
         }
 
+        List<Integer> vetIds = listVets.stream().map(Vet::getId).toList();
+        Map<Integer, List<VetSchedule>> vetSchedulesMap = vetIds.isEmpty()
+                ? Collections.emptyMap()
+                : vetScheduleDao.findByVetIds(vetIds);
+
         translet.setAttribute("listVets", listVets);
+        translet.setAttribute("vetSchedulesMap", vetSchedulesMap);
         translet.setAttribute("pageInfo", pageQuery);
         translet.setAttribute("specialties", populateSpecialties());
         translet.setAttribute("selectedSpecialtyId", specialtyId);
@@ -71,6 +108,7 @@ public class VetController {
     @RequestToGet("/vets/new")
     @Dispatch("vets/createOrUpdateVetForm")
     public void initCreationForm(@NonNull Translet translet) {
+        clinicSessionHolder.requireAdmin();
         Vet vet = new Vet();
         translet.setAttribute("vet", vet);
         translet.setAttribute("specialties", populateSpecialties());
@@ -79,6 +117,7 @@ public class VetController {
     @RequestToPost("/vets/new")
     public void processCreationForm(@NonNull Translet translet, @NonNull Vet vet, Integer[] specialtyIds,
                                     Integer page, Integer specialtyId) {
+        clinicSessionHolder.requireAdmin();
         Collection<Specialty> allSpecialties = populateSpecialties();
         bindSpecialties(vet, specialtyIds, allSpecialties);
 
@@ -102,6 +141,7 @@ public class VetController {
     @RequestToGet("/vets/${vetId}/edit")
     @Dispatch("vets/createOrUpdateVetForm")
     public void initUpdateVetForm(@NonNull Translet translet, @NonNull Integer vetId) {
+        clinicSessionHolder.requireAdmin();
         Vet vet = findVet(vetId);
         translet.setAttribute("vet", vet);
         translet.setAttribute("specialties", populateSpecialties());
@@ -110,6 +150,7 @@ public class VetController {
     @RequestToPost("/vets/${vetId}/edit")
     public void processUpdateVetForm(@NonNull Translet translet, @NonNull Vet vet, @NonNull Integer vetId,
                                      Integer[] specialtyIds, Integer page, Integer specialtyId) {
+        clinicSessionHolder.requireAdmin();
         Collection<Specialty> allSpecialties = populateSpecialties();
         bindSpecialties(vet, specialtyIds, allSpecialties);
 
@@ -134,7 +175,14 @@ public class VetController {
 
     @RequestToPost("/vets/${vetId}/delete")
     public void deleteVet(@NonNull Translet translet, @NonNull Integer vetId, Integer page, Integer specialtyId) {
+        clinicSessionHolder.requireAdmin();
         Vet existingVet = findVet(vetId);
+        clinicUserDao.unlinkVet(vetId);
+        vaccinationDao.clearVetReference(vetId);
+        visitDao.clearVetReference(vetId);
+        visitDao.clearAppointmentReferenceByVetId(vetId);
+        appointmentDao.deleteByVetId(vetId);
+        vetScheduleDao.deleteByVetId(vetId);
         vetDao.delete(existingVet);
 
         translet.getOutputFlashMap().put("message", "Veterinarian Deleted");

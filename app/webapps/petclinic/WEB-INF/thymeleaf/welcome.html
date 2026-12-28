@@ -3,29 +3,432 @@
       th:replace="~{fragments/layout :: layout(~{::content}, 'home')}">
 
 <th:block th:fragment="content">
-    <div class="d-flex justify-content-center align-items-center mb-4 bg-body-secondary px-3 py-2 rounded">
-        <i class="bi bi-chat-heart me-2" aria-hidden="true"></i><span th:text="#{welcome}">Welcome</span>
+    <th:block th:insert="~{fragments/alert}" />
+
+    <!-- Hero Banner -->
+    <div class="card border-0 bg-body-tertiary shadow-sm mb-4">
+        <div class="card-body p-4">
+            <div class="row align-items-center g-4">
+                <div class="col-lg-8">
+                    <h1 class="h3 fw-bold mb-2">
+                        <i class="bi bi-heart-pulse-fill text-danger me-2" aria-hidden="true"></i>
+                        <span th:text="#{dashboard.hero.title}">Aspectran PetClinic Portal &amp; EMR</span>
+                    </h1>
+                    <p class="text-body-secondary mb-3" th:text="#{dashboard.hero.subtitle}">
+                        Integrated veterinary clinic platform featuring online appointment booking, clinical EMR charting,
+                        vaccination reminders, itemized billing &amp; electronic receipts.
+                    </p>
+                    <div class="d-flex flex-wrap gap-2">
+                        <a class="btn btn-primary btn-sm" th:href="@{/appointments/new}"
+                           th:if="${clinicSession == null or clinicSession.owner}">
+                            <i class="bi bi-calendar-plus me-1" aria-hidden="true"></i>
+                            <span th:text="#{dashboard.action.book}">Book Appointment</span>
+                        </a>
+                        <a class="btn btn-primary btn-sm" th:href="@{/desk/appointments}"
+                           th:if="${clinicSession != null and clinicSession.staff}">
+                            <i class="bi bi-hospital me-1" aria-hidden="true"></i>
+                            <span th:text="#{dashboard.action.desk}">Open Clinic Desk</span>
+                        </a>
+                        <a class="btn btn-outline-secondary btn-sm" th:href="@{/services}">
+                            <i class="bi bi-clipboard2-pulse me-1" aria-hidden="true"></i>
+                            <span th:text="#{dashboard.action.services}">Fee Schedule</span>
+                        </a>
+                        <a class="btn btn-outline-secondary btn-sm" th:href="@{/vets.html}">
+                            <i class="bi bi-people me-1" aria-hidden="true"></i>
+                            <span th:text="#{dashboard.action.vets}">Our Veterinarians</span>
+                        </a>
+                    </div>
+                </div>
+                <div class="col-lg-4 text-center">
+                    <img class="img-fluid" style="max-height: 130px;" th:src="@{/images/pets.png}" alt="Pets"/>
+                </div>
+            </div>
+        </div>
     </div>
 
-    <div class="row g-4 align-items-center">
-        <div class="col-md-6 text-center">
-            <img class="img-fluid" th:src="@{/images/pets.png}" alt="Pets"/>
+    <!-- Hospital KPI Summary -->
+    <div class="row g-3 mb-4">
+        <div class="col-6 col-md-3">
+            <div class="card shadow-sm h-100 text-center p-3">
+                <div class="small text-body-secondary" th:text="#{dashboard.kpi.owners}">Registered Owners</div>
+                <div class="h3 fw-bold mb-0 mt-1" th:text="${ownerCount}">10</div>
+            </div>
         </div>
-        <div class="col-md-6">
-            <div class="card shadow-sm">
-                <div class="card-body p-4">
+        <div class="col-6 col-md-3">
+            <div class="card shadow-sm h-100 text-center p-3">
+                <div class="small text-body-secondary" th:text="#{dashboard.kpi.pets}">Patient Pets</div>
+                <div class="h3 fw-bold mb-0 mt-1" th:text="${petCount}">13</div>
+            </div>
+        </div>
+        <div class="col-6 col-md-3">
+            <div class="card shadow-sm h-100 text-center p-3">
+                <div class="small text-body-secondary" th:text="#{dashboard.kpi.vets}">Veterinarians</div>
+                <div class="h3 fw-bold mb-0 mt-1" th:text="${vetCount}">6</div>
+            </div>
+        </div>
+        <div class="col-6 col-md-3">
+            <div class="card shadow-sm h-100 text-center p-3">
+                <div class="small text-body-secondary" th:text="#{dashboard.kpi.services}">Active Services</div>
+                <div class="h3 fw-bold mb-0 mt-1" th:text="${serviceCount}">15</div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Anonymous Visitor: One-Click Demo Role Guide -->
+    <div th:if="${clinicSession == null or !clinicSession.authenticated}" class="card shadow-sm mb-4">
+        <div class="card-header py-3 d-flex justify-content-between align-items-center">
+            <h2 class="h5 mb-0">
+                <i class="bi bi-lightning-charge me-1 text-warning" aria-hidden="true"></i>
+                <span th:text="#{account.demo.title}">One-Click Demo Role Login</span>
+            </h2>
+            <a class="btn btn-outline-primary btn-sm" th:href="@{/account/login}" th:text="#{account.login.title}">Sign In</a>
+        </div>
+        <div class="card-body">
+            <p class="small text-body-secondary mb-3" th:text="#{account.demo.subtitle}">
+                Try PetClinic immediately from different perspectives without manual typing:
+            </p>
+            <div class="row g-3">
+                <div class="col-md-4">
+                    <div class="card h-100 bg-body-tertiary border-0 p-3">
+                        <div class="d-flex justify-content-between align-items-center mb-2">
+                            <strong>George Franklin</strong>
+                            <span class="badge bg-info-subtle text-info-emphasis border border-info-subtle">OWNER</span>
+                        </div>
+                        <p class="small text-body-secondary mb-3" th:text="#{dashboard.demo.ownerDesc}">
+                            View Leo's chart, check overdue vaccines, book an appointment, and pay unpaid invoices online.
+                        </p>
+                        <form th:action="@{/account/demo-login}" method="post" class="mt-auto d-grid">
+                            <input type="hidden" name="username" value="george"/>
+                            <button type="submit" class="btn btn-outline-primary btn-sm">Sign in as George (Owner)</button>
+                        </form>
+                    </div>
+                </div>
+                <div class="col-md-4">
+                    <div class="card h-100 bg-body-tertiary border-0 p-3">
+                        <div class="d-flex justify-content-between align-items-center mb-2">
+                            <strong>Dr. Helen Leary</strong>
+                            <span class="badge bg-primary-subtle text-primary-emphasis border border-primary-subtle">VET</span>
+                        </div>
+                        <p class="small text-body-secondary mb-3" th:text="#{dashboard.demo.vetDesc}">
+                            Manage check-ins on the Clinic Desk board, record clinical EMR charts, vaccinations &amp; invoices.
+                        </p>
+                        <form th:action="@{/account/demo-login}" method="post" class="mt-auto d-grid">
+                            <input type="hidden" name="username" value="helen"/>
+                            <button type="submit" class="btn btn-outline-primary btn-sm">Sign in as Dr. Helen (Vet)</button>
+                        </form>
+                    </div>
+                </div>
+                <div class="col-md-4">
+                    <div class="card h-100 bg-body-tertiary border-0 p-3">
+                        <div class="d-flex justify-content-between align-items-center mb-2">
+                            <strong>Clinic Manager</strong>
+                            <span class="badge bg-danger-subtle text-danger-emphasis border border-danger-subtle">ADMIN</span>
+                        </div>
+                        <p class="small text-body-secondary mb-3" th:text="#{dashboard.demo.adminDesc}">
+                            Oversee clinic desk operations, billing settlement, master codes, and veterinarian shift schedules.
+                        </p>
+                        <form th:action="@{/account/demo-login}" method="post" class="mt-auto d-grid">
+                            <input type="hidden" name="username" value="admin"/>
+                            <button type="submit" class="btn btn-outline-danger btn-sm">Sign in as Admin</button>
+                        </form>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- OWNER Dashboard Widgets -->
+    <th:block th:if="${clinicSession != null and clinicSession.owner and myOwner != null}">
+        <div class="row g-4 mb-4">
+            <!-- My Pets -->
+            <div class="col-lg-6">
+                <div class="card shadow-sm h-100">
+                    <div class="card-header py-2 d-flex justify-content-between align-items-center">
+                        <h2 class="h6 mb-0">
+                            <i class="bi bi-heart me-1 text-danger" aria-hidden="true"></i>
+                            <span th:text="#{dashboard.owner.myPets}">My Pets</span>
+                        </h2>
+                        <a class="small text-decoration-none" th:href="@{/owners/__${myOwner.id}__}">View All</a>
+                    </div>
+                    <div class="list-group list-group-flush" th:if="${!#lists.isEmpty(myPets)}">
+                        <a th:each="pet : ${myPets}"
+                           th:href="@{/owners/__${myOwner.id}__/pets/__${pet.id}__}"
+                           class="list-group-item list-group-item-action d-flex justify-content-between align-items-center">
+                            <div>
+                                <strong th:text="${pet.name}">Leo</strong>
+                                <span class="badge bg-info-subtle text-info-emphasis border border-info-subtle ms-1"
+                                      th:text="${pet.type}">cat</span>
+                                <div class="small text-body-secondary" th:if="${pet.breed != null}" th:text="${pet.breed}"></div>
+                            </div>
+                            <span class="small text-primary">View Chart <i class="bi bi-chevron-right"></i></span>
+                        </a>
+                    </div>
+                    <div th:if="${#lists.isEmpty(myPets)}" class="card-body small text-body-secondary fst-italic">
+                        No pets registered yet.
+                    </div>
+                </div>
+            </div>
+
+            <!-- Unpaid Invoices Alert -->
+            <div class="col-lg-6">
+                <div class="card shadow-sm h-100">
+                    <div class="card-header py-2 d-flex justify-content-between align-items-center">
+                        <h2 class="h6 mb-0">
+                            <i class="bi bi-receipt-cutoff me-1 text-warning" aria-hidden="true"></i>
+                            <span th:text="#{dashboard.owner.unpaidInvoices}">Unpaid Invoices</span>
+                        </h2>
+                        <a class="small text-decoration-none" th:href="@{/billing/invoices}">All Invoices</a>
+                    </div>
+                    <div class="list-group list-group-flush" th:if="${!#lists.isEmpty(unpaidInvoices)}">
+                        <a th:each="inv : ${unpaidInvoices}"
+                           th:href="@{/billing/invoices/__${inv.id}__}"
+                           class="list-group-item list-group-item-action d-flex justify-content-between align-items-center">
+                            <div>
+                                <span class="font-monospace fw-semibold" th:text="${inv.invoiceNo}">INV-001</span>
+                                <span class="badge border ms-1" th:classappend="${inv.status.badgeClass}" th:text="${inv.status.label}">UNPAID</span>
+                                <div class="small text-body-secondary" th:if="${inv.visit.pet != null}" th:text="${inv.visit.pet.name}">Leo</div>
+                            </div>
+                            <span class="font-monospace fw-bold text-danger"
+                                  th:text="${'$' + #numbers.formatDecimal(inv.balanceDue, 1, 'COMMA', 2, 'POINT')}">$90.00</span>
+                        </a>
+                    </div>
+                    <div th:if="${#lists.isEmpty(unpaidInvoices)}" class="card-body small text-success">
+                        <i class="bi bi-check-circle me-1" aria-hidden="true"></i>All invoices are settled.
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="row g-4 mb-4">
+            <!-- Upcoming Appointments -->
+            <div class="col-lg-6">
+                <div class="card shadow-sm h-100">
+                    <div class="card-header py-2 d-flex justify-content-between align-items-center">
+                        <h2 class="h6 mb-0">
+                            <i class="bi bi-calendar-check me-1 text-primary" aria-hidden="true"></i>
+                            <span th:text="#{dashboard.owner.upcomingAppts}">Upcoming Appointments</span>
+                        </h2>
+                        <a class="small text-decoration-none" th:href="@{/appointments}">Manage</a>
+                    </div>
+                    <div class="list-group list-group-flush" th:if="${!#lists.isEmpty(upcomingAppointments)}">
+                        <a th:each="appt : ${upcomingAppointments}"
+                           th:href="@{/appointments/__${appt.id}__}"
+                           class="list-group-item list-group-item-action d-flex justify-content-between align-items-center">
+                            <div>
+                                <span class="font-monospace fw-semibold"
+                                      th:text="${#temporals.format(appt.appointmentDate, 'yyyy-MM-dd') + ' ' + appt.appointmentTime}">2026-12-28</span>
+                                <span class="ms-1" th:text="${appt.pet.name}">Leo</span>
+                                <div class="small text-body-secondary"
+                                     th:text="${'Dr. ' + appt.vet.firstName + ' ' + appt.vet.lastName}">Dr. Carter</div>
+                            </div>
+                            <span class="badge border" th:classappend="${appt.status.badgeClass}"
+                                  th:text="#{${appt.status.messageKey}(${appt.status.label})}">CONFIRMED</span>
+                        </a>
+                    </div>
+                    <div th:if="${#lists.isEmpty(upcomingAppointments)}" class="card-body small text-body-secondary fst-italic">
+                        No upcoming appointments scheduled.
+                    </div>
+                </div>
+            </div>
+
+            <!-- Vaccination Alerts -->
+            <div class="col-lg-6">
+                <div class="card shadow-sm h-100">
+                    <div class="card-header py-2">
+                        <h2 class="h6 mb-0">
+                            <i class="bi bi-shield-exclamation me-1 text-warning" aria-hidden="true"></i>
+                            <span th:text="#{dashboard.owner.vaccinationAlerts}">Vaccination Due / Overdue Alerts</span>
+                        </h2>
+                    </div>
+                    <div class="list-group list-group-flush" th:if="${!#lists.isEmpty(upcomingVaccinations)}">
+                        <a th:each="vac : ${upcomingVaccinations}"
+                           th:href="@{/owners/__${myOwner.id}__/pets/__${vac.pet.id}__}"
+                           class="list-group-item list-group-item-action d-flex justify-content-between align-items-center">
+                            <div>
+                                <strong th:text="${vac.pet.name}">Leo</strong>:
+                                <span th:text="${vac.vaccineName}">Rabies</span>
+                                <div class="small text-body-secondary font-monospace"
+                                     th:text="${'Due: ' + #temporals.format(vac.nextDueDate, 'yyyy-MM-dd')}">2026-12-30</div>
+                            </div>
+                            <span th:if="${vac.dueStatus == 'OVERDUE'}"
+                                  class="badge bg-danger-subtle text-danger-emphasis border border-danger-subtle"
+                                  th:text="#{vaccination.status.overdue}">Overdue</span>
+                            <span th:unless="${vac.dueStatus == 'OVERDUE'}"
+                                  class="badge bg-warning-subtle text-warning-emphasis border border-warning-subtle"
+                                  th:text="#{vaccination.status.dueSoon}">Due Soon</span>
+                        </a>
+                    </div>
+                    <div th:if="${#lists.isEmpty(upcomingVaccinations)}" class="card-body small text-success">
+                        <i class="bi bi-shield-check me-1" aria-hidden="true"></i>All pet vaccinations are up to date for the next 30 days.
+                    </div>
+                </div>
+            </div>
+        </div>
+    </th:block>
+
+    <!-- STAFF (VET / ADMIN) Dashboard Widgets -->
+    <th:block th:if="${clinicSession != null and clinicSession.staff}">
+        <div class="row g-2 mb-4">
+            <div class="col-6 col-md">
+                <div class="card border-0 bg-body-tertiary text-center p-2">
+                    <div class="small text-body-secondary">Today Total</div>
+                    <div class="h4 fw-bold mb-0" th:text="${todayTotal}">0</div>
+                </div>
+            </div>
+            <div class="col-6 col-md">
+                <div class="card border-0 bg-warning-subtle text-warning-emphasis text-center p-2">
+                    <div class="small">Requested</div>
+                    <div class="h4 fw-bold mb-0" th:text="${todayRequested}">0</div>
+                </div>
+            </div>
+            <div class="col-6 col-md">
+                <div class="card border-0 bg-primary-subtle text-primary-emphasis text-center p-2">
+                    <div class="small">Confirmed</div>
+                    <div class="h4 fw-bold mb-0" th:text="${todayConfirmed}">0</div>
+                </div>
+            </div>
+            <div class="col-6 col-md">
+                <div class="card border-0 bg-info-subtle text-info-emphasis text-center p-2">
+                    <div class="small">Checked In</div>
+                    <div class="h4 fw-bold mb-0" th:text="${todayCheckedIn}">0</div>
+                </div>
+            </div>
+            <div class="col-6 col-md">
+                <div class="card border-0 bg-success-subtle text-success-emphasis text-center p-2">
+                    <div class="small">Completed</div>
+                    <div class="h4 fw-bold mb-0" th:text="${todayCompleted}">0</div>
+                </div>
+            </div>
+        </div>
+
+        <div class="row g-4 mb-4">
+            <div class="col-lg-8">
+                <div class="card shadow-sm h-100">
+                    <div class="card-header py-2 d-flex justify-content-between align-items-center">
+                        <h2 class="h6 mb-0">
+                            <i class="bi bi-calendar2-week me-1" aria-hidden="true"></i>
+                            <span th:text="#{dashboard.staff.todayTimeline}">Today's Clinical Schedule</span>
+                        </h2>
+                        <a class="small text-decoration-none" th:href="@{/desk/appointments}">Full Desk Board</a>
+                    </div>
+                    <div th:if="${!#lists.isEmpty(todayAppointments)}" class="table-responsive">
+                        <table class="table table-sm table-hover align-middle mb-0">
+                            <thead>
+                            <tr>
+                                <th>Time</th>
+                                <th>Patient &amp; Owner</th>
+                                <th>Vet</th>
+                                <th>Status</th>
+                                <th class="text-end">Action</th>
+                            </tr>
+                            </thead>
+                            <tbody class="table-group-divider">
+                            <tr th:each="appt : ${todayAppointments}">
+                                <td class="font-monospace fw-bold" th:text="${appt.appointmentTime}">09:30</td>
+                                <td>
+                                    <a class="fw-semibold text-decoration-none"
+                                       th:href="@{/owners/__${appt.owner.id}__/pets/__${appt.pet.id}__}"
+                                       th:text="${appt.pet.name}">Leo</a>
+                                    <span class="small text-body-secondary ms-1"
+                                          th:text="${'(' + appt.owner.firstName + ' ' + appt.owner.lastName + ')'}"></span>
+                                </td>
+                                <td class="small" th:text="${'Dr. ' + appt.vet.firstName + ' ' + appt.vet.lastName}">Dr. Carter</td>
+                                <td>
+                                    <span class="badge border" th:classappend="${appt.status.badgeClass}"
+                                          th:text="#{${appt.status.messageKey}(${appt.status.label})}">CONFIRMED</span>
+                                </td>
+                                <td class="text-end text-nowrap">
+                                    <a th:if="${appt.status.name() == 'CHECKED_IN' or appt.status.name() == 'IN_PROGRESS'}"
+                                       class="btn btn-outline-success btn-sm"
+                                       th:href="@{/owners/__${appt.owner.id}__/pets/__${appt.pet.id}__/visits/new(appointmentId=${appt.id})}">Chart</a>
+                                    <a class="btn btn-outline-secondary btn-sm"
+                                       th:href="@{/appointments/__${appt.id}__}">View</a>
+                                </td>
+                            </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                    <div th:if="${#lists.isEmpty(todayAppointments)}" class="card-body small text-body-secondary fst-italic">
+                        No appointments scheduled for today.
+                    </div>
+                </div>
+            </div>
+
+            <div class="col-lg-4">
+                <div class="card shadow-sm h-100">
+                    <div class="card-header py-2 d-flex justify-content-between align-items-center">
+                        <h2 class="h6 mb-0">
+                            <i class="bi bi-cash-coin me-1 text-warning" aria-hidden="true"></i>
+                            <span th:text="#{dashboard.staff.billingSummary}">Outstanding Invoices</span>
+                        </h2>
+                        <a class="small text-decoration-none" th:href="@{/billing/invoices}">Billing</a>
+                    </div>
+                    <div class="card-body pb-2">
+                        <div class="d-flex justify-content-between small mb-1">
+                            <span>Unpaid Invoices:</span>
+                            <strong class="font-monospace text-danger" th:text="${unpaidInvoiceCount}">0</strong>
+                        </div>
+                        <div class="d-flex justify-content-between small mb-2">
+                            <span>Partial Settlements:</span>
+                            <strong class="font-monospace text-info" th:text="${partialInvoiceCount}">0</strong>
+                        </div>
+                    </div>
+                    <div class="list-group list-group-flush" th:if="${!#lists.isEmpty(recentUnpaidInvoices)}">
+                        <a th:each="inv : ${recentUnpaidInvoices}"
+                           th:href="@{/billing/invoices/__${inv.id}__}"
+                           class="list-group-item list-group-item-action d-flex justify-content-between align-items-center small">
+                            <span class="font-monospace" th:text="${inv.invoiceNo}">INV-001</span>
+                            <span class="font-monospace fw-semibold text-danger"
+                                  th:text="${'$' + #numbers.formatDecimal(inv.balanceDue, 1, 'COMMA', 2, 'POINT')}">$90.00</span>
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </th:block>
+
+    <!-- Medical Team Preview + JPetStore Companion Card -->
+    <div class="row g-4 align-items-stretch">
+        <div class="col-lg-7">
+            <div class="card shadow-sm h-100">
+                <div class="card-header py-2 d-flex justify-content-between align-items-center">
+                    <h2 class="h6 mb-0">
+                        <i class="bi bi-people me-1" aria-hidden="true"></i>
+                        <span th:text="#{dashboard.team.title}">Veterinary Team</span>
+                    </h2>
+                    <a class="small text-decoration-none" th:href="@{/vets.html}">All Vets</a>
+                </div>
+                <div class="card-body py-2">
+                    <div class="row g-2">
+                        <div th:each="vet : ${featuredVets}" class="col-sm-6">
+                            <div class="border rounded p-2 small">
+                                <div class="fw-semibold" th:text="${'Dr. ' + vet.firstName + ' ' + vet.lastName}">Dr. Carter</div>
+                                <div class="text-body-secondary">
+                                    <span th:if="${vet.nrOfSpecialties == 0}">General Practice</span>
+                                    <span th:each="spec,iter : ${vet.specialties}"
+                                          th:text="${spec.name + (!iter.last ? ', ' : '')}">radiology</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="col-lg-5">
+            <div class="card shadow-sm h-100">
+                <div class="card-body p-4 d-flex align-items-center">
                     <div class="row g-3 align-items-center">
                         <div class="col-sm-auto text-center">
                             <a href="https://jpetstore.aspectran.com/" title="Buy pets online from our pet store.">
-                                <img src="https://jpetstore.aspectran.com/images/splash.gif" height="160" class="rounded bg-white p-2" alt="JPetStore Demo"/>
+                                <img src="https://jpetstore.aspectran.com/images/splash.gif" height="110" class="rounded bg-white p-2" alt="JPetStore Demo"/>
                             </a>
                         </div>
                         <div class="col">
                             <h3 class="h5 card-title">
                                 <a href="https://jpetstore.aspectran.com/" class="text-decoration-none" title="Buy pets online from our pet store.">JPetStore Demo</a>
                             </h3>
-                            <p class="card-text text-body-secondary mb-0">
-                                Buy pets online from our pet store. Of course, it's just for demonstration purposes.
+                            <p class="card-text text-body-secondary small mb-0">
+                                Companion pet e-commerce demo powered by Aspectran + MyBatis.
                             </p>
                         </div>
                     </div>

@@ -26,6 +26,37 @@
                         <input th:replace="~{fragments/inputField :: input ('text', 'Name', 'name', ${pet.name})}"/>
                         <input th:replace="~{fragments/inputField :: input ('date', 'Birth Date', 'birthDate', ${pet.birthDate})}"/>
                         <input th:replace="~{fragments/selectField :: select ('Type', 'typeId', ${types}, ${pet.type?.id})}"/>
+                        <input th:replace="~{fragments/inputField :: input ('text', #{pet.breed}, 'breed', ${pet.breed})}"/>
+
+                        <div class="row mb-3">
+                            <label for="gender" class="col-sm-3 col-form-label fw-semibold text-sm-end" th:text="#{pet.gender}">Gender</label>
+                            <div class="col-sm-9">
+                                <select id="gender" name="gender" class="form-select">
+                                    <option value="">-- Unspecified --</option>
+                                    <option th:each="g : ${genders}"
+                                            th:value="${g.name()}"
+                                            th:selected="${pet.gender == g}"
+                                            th:text="#{${g.messageKey}(${g.label})}">Male</option>
+                                </select>
+                            </div>
+                        </div>
+
+                        <div class="row mb-3">
+                            <label class="col-sm-3 col-form-label fw-semibold text-sm-end" th:text="#{pet.neutered}">Spayed / Neutered</label>
+                            <div class="col-sm-9 pt-2">
+                                <div class="form-check">
+                                    <input class="form-check-input" type="checkbox" id="neutered" name="neutered"
+                                           value="true" th:checked="${pet.neutered}"/>
+                                    <label class="form-check-label" for="neutered" th:text="#{pet.neutered.hint}">
+                                        Pet has been spayed or neutered
+                                    </label>
+                                </div>
+                            </div>
+                        </div>
+
+                        <input th:replace="~{fragments/inputField :: input ('number', #{pet.weightKg}, 'weightKg', ${pet.weightKg})}"/>
+                        <input th:replace="~{fragments/inputField :: input ('text', #{pet.microchip}, 'microchipNo', ${pet.microchipNo})}"/>
+                        <input th:replace="~{fragments/inputField :: input ('text', #{pet.allergies}, 'allergies', ${pet.allergies})}"/>
 
                         <div class="row mt-4">
                             <div class="col-sm-9 offset-sm-3 d-flex gap-2">

@@ -1,0 +1,198 @@
+<!DOCTYPE html>
+<html xmlns:th="https://www.thymeleaf.org"
+      th:replace="~{fragments/layout :: layout(~{::content}, 'desk')}">
+
+<th:block th:fragment="content">
+    <th:block th:insert="~{fragments/alert}" />
+
+    <div class="d-flex flex-wrap justify-content-between align-items-center mb-3 gap-2">
+        <h2 class="h3 mb-0">
+            <i class="bi bi-hospital me-2" aria-hidden="true"></i>
+            <span th:text="#{desk.appointments.title}">Clinic Desk — Appointments Board</span>
+        </h2>
+        <a class="btn btn-success btn-sm" th:href="@{/appointments/new}">
+            <i class="bi bi-calendar-plus me-1" aria-hidden="true"></i>New Walk-in / Phone Booking
+        </a>
+    </div>
+
+    <!-- Today's Summary Cards -->
+    <div class="row g-2 mb-4">
+        <div class="col-6 col-md">
+            <div class="card border-0 bg-body-tertiary text-center p-2">
+                <div class="small text-body-secondary">Today Total</div>
+                <div class="h4 mb-0 fw-bold" th:text="${todayTotal}">0</div>
+            </div>
+        </div>
+        <div class="col-6 col-md">
+            <div class="card border-0 bg-warning-subtle text-warning-emphasis text-center p-2">
+                <div class="small">Requested</div>
+                <div class="h4 mb-0 fw-bold" th:text="${todayRequested}">0</div>
+            </div>
+        </div>
+        <div class="col-6 col-md">
+            <div class="card border-0 bg-primary-subtle text-primary-emphasis text-center p-2">
+                <div class="small">Confirmed</div>
+                <div class="h4 mb-0 fw-bold" th:text="${todayConfirmed}">0</div>
+            </div>
+        </div>
+        <div class="col-6 col-md">
+            <div class="card border-0 bg-info-subtle text-info-emphasis text-center p-2">
+                <div class="small">Checked In</div>
+                <div class="h4 mb-0 fw-bold" th:text="${todayCheckedIn}">0</div>
+            </div>
+        </div>
+        <div class="col-6 col-md">
+            <div class="card border-0 bg-success-subtle text-success-emphasis text-center p-2">
+                <div class="small">Completed</div>
+                <div class="h4 mb-0 fw-bold" th:text="${todayCompleted}">0</div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Filter Controls -->
+    <div class="card shadow-sm mb-3">
+        <div class="card-body py-2">
+            <form th:action="@{/desk/appointments}" method="get" class="row g-2 align-items-center">
+                <div class="col-auto d-flex gap-1">
+                    <a class="btn btn-sm"
+                       th:classappend="${dateMode != 'all' and selectedDate == today} ? 'btn-primary' : 'btn-outline-secondary'"
+                       th:href="@{/desk/appointments(status=${selectedStatus?.name()}, vetId=${selectedVetId}, keyword=${keyword})}">Today</a>
+                    <a class="btn btn-sm"
+                       th:classappend="${dateMode == 'all'} ? 'btn-primary' : 'btn-outline-secondary'"
+                       th:href="@{/desk/appointments(date='all', status=${selectedStatus?.name()}, vetId=${selectedVetId}, keyword=${keyword})}">All Dates</a>
+                </div>
+                <div class="col-auto">
+                    <input type="date" class="form-control form-control-sm" name="date"
+                           th:value="${selectedDate != null ? #temporals.format(selectedDate, 'yyyy-MM-dd') : ''}"/>
+                </div>
+                <div class="col-auto">
+                    <select name="vetId" class="form-select form-select-sm">
+                        <option value="">All Vets</option>
+                        <option th:each="v : ${vets}" th:value="${v.id}"
+                                th:selected="${selectedVetId != null and selectedVetId == v.id}"
+                                th:text="${'Dr. ' + v.firstName + ' ' + v.lastName}">Dr. Carter</option>
+                    </select>
+                </div>
+                <div class="col-auto">
+                    <select name="status" class="form-select form-select-sm">
+                        <option value="">All Statuses</option>
+                        <option th:each="st : ${statuses}" th:value="${st.name()}"
+                                th:selected="${selectedStatus == st}"
+                                th:text="#{${st.messageKey}(${st.label})}">Status</option>
+                    </select>
+                </div>
+                <div class="col">
+                    <input type="text" class="form-control form-control-sm" name="keyword"
+                           th:value="${keyword}" placeholder="Search booking #, owner, pet..."/>
+                </div>
+                <div class="col-auto">
+                    <button type="submit" class="btn btn-sm btn-primary">
+                        <i class="bi bi-funnel me-1" aria-hidden="true"></i>Filter
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <div class="table-responsive">
+        <table class="table table-striped table-hover align-middle">
+            <thead>
+            <tr>
+                <th>Time</th>
+                <th>Booking #</th>
+                <th>Patient &amp; Owner</th>
+                <th>Veterinarian</th>
+                <th>Service / Reason</th>
+                <th>Status</th>
+                <th class="text-end">Quick Actions</th>
+            </tr>
+            </thead>
+            <tbody class="table-group-divider">
+            <tr th:if="${#lists.isEmpty(appointments)}">
+                <td colspan="7" class="text-center py-4 text-body-secondary">
+                    <i class="bi bi-info-circle me-1" aria-hidden="true"></i>No appointments found for these filters.
+                </td>
+            </tr>
+            <tr th:each="appt : ${appointments}">
+                <td class="font-monospace text-nowrap">
+                    <div class="fw-bold" th:text="${appt.appointmentTime}">09:30</div>
+                    <div class="small text-body-secondary" th:text="${#temporals.format(appt.appointmentDate, 'yyyy-MM-dd')}">2026-12-28</div>
+                </td>
+                <td class="font-monospace small">
+                    <a class="fw-semibold text-decoration-none" th:href="@{/appointments/__${appt.id}__}"
+                       th:text="${appt.appointmentNo}">APT-001</a>
+                    <span th:if="${appt.urgent}" class="badge bg-danger d-inline-block mt-1">URGENT</span>
+                </td>
+                <td>
+                    <div>
+                        <a class="fw-semibold text-decoration-none"
+                           th:href="@{/owners/__${appt.owner.id}__/pets/__${appt.pet.id}__}"
+                           th:text="${appt.pet.name}">Leo</a>
+                        <span class="badge bg-info-subtle text-info-emphasis border border-info-subtle ms-1"
+                              th:if="${appt.pet.type != null}" th:text="${appt.pet.type}">cat</span>
+                    </div>
+                    <div class="small text-body-secondary">
+                        <a class="text-decoration-none text-body-secondary"
+                           th:href="@{/owners/__${appt.owner.id}__}"
+                           th:text="${appt.owner.firstName + ' ' + appt.owner.lastName}">Owner</a>
+                    </div>
+                </td>
+                <td class="text-nowrap" th:text="${'Dr. ' + appt.vet.firstName + ' ' + appt.vet.lastName}">Dr. James Carter</td>
+                <td>
+                    <div class="fw-semibold small" th:text="${appt.service != null ? appt.service.name : 'General Consultation'}"></div>
+                    <div class="small text-body-secondary text-truncate" style="max-width: 240px;" th:text="${appt.reason}"></div>
+                </td>
+                <td>
+                    <span class="badge border" th:classappend="${appt.status.badgeClass}"
+                          th:text="#{${appt.status.messageKey}(${appt.status.label})}">CONFIRMED</span>
+                </td>
+                <td class="text-end text-nowrap">
+                    <form th:if="${appt.status.name() == 'REQUESTED'}"
+                          th:action="@{/appointments/__${appt.id}__/status}" method="post" class="d-inline">
+                        <input type="hidden" name="targetStatus" value="CONFIRMED"/>
+                        <input type="hidden" name="returnTo" value="desk"/>
+                        <input type="hidden" name="date" th:value="${dateMode}"/>
+                        <input type="hidden" name="statusFilter" th:value="${selectedStatus?.name()}"/>
+                        <button type="submit" class="btn btn-outline-primary btn-sm">Confirm</button>
+                    </form>
+                    <form th:if="${appt.status.name() == 'CONFIRMED' or appt.status.name() == 'REQUESTED'}"
+                          th:action="@{/appointments/__${appt.id}__/status}" method="post" class="d-inline">
+                        <input type="hidden" name="targetStatus" value="CHECKED_IN"/>
+                        <input type="hidden" name="returnTo" value="desk"/>
+                        <input type="hidden" name="date" th:value="${dateMode}"/>
+                        <input type="hidden" name="statusFilter" th:value="${selectedStatus?.name()}"/>
+                        <button type="submit" class="btn btn-outline-info btn-sm">Check In</button>
+                    </form>
+                    <form th:if="${appt.status.name() == 'CHECKED_IN'}"
+                          th:action="@{/appointments/__${appt.id}__/status}" method="post" class="d-inline">
+                        <input type="hidden" name="targetStatus" value="IN_PROGRESS"/>
+                        <input type="hidden" name="returnTo" value="desk"/>
+                        <input type="hidden" name="date" th:value="${dateMode}"/>
+                        <input type="hidden" name="statusFilter" th:value="${selectedStatus?.name()}"/>
+                        <button type="submit" class="btn btn-outline-primary btn-sm">Start</button>
+                    </form>
+                    <a th:if="${appt.status.name() == 'IN_PROGRESS' or appt.status.name() == 'CHECKED_IN'}"
+                       class="btn btn-success btn-sm"
+                       th:href="@{/owners/__${appt.owner.id}__/pets/__${appt.pet.id}__/visits/new(appointmentId=${appt.id})}"
+                       title="Write Clinical Chart &amp; Issue Invoice">
+                        <i class="bi bi-journal-medical me-1" aria-hidden="true"></i>Chart
+                    </a>
+                    <form th:if="${appt.status.name() == 'IN_PROGRESS' or appt.status.name() == 'CHECKED_IN'}"
+                          th:action="@{/appointments/__${appt.id}__/status}" method="post" class="d-inline">
+                        <input type="hidden" name="targetStatus" value="COMPLETED"/>
+                        <input type="hidden" name="returnTo" value="desk"/>
+                        <input type="hidden" name="date" th:value="${dateMode}"/>
+                        <input type="hidden" name="statusFilter" th:value="${selectedStatus?.name()}"/>
+                        <button type="submit" class="btn btn-outline-success btn-sm">Complete</button>
+                    </form>
+                    <a class="btn btn-outline-secondary btn-sm" th:href="@{/appointments/__${appt.id}__}">View</a>
+                </td>
+            </tr>
+            </tbody>
+        </table>
+    </div>
+
+    <th:block th:insert="~{fragments/pagination :: pagination(${pageInfo})}" />
+</th:block>
+
+</html>

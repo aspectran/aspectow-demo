@@ -15,12 +15,18 @@
  */
 package com.aspectran.aspectow.demo.petclinic.owner;
 
+import com.aspectran.aspectow.demo.petclinic.account.ClinicSessionHolder;
+import com.aspectran.aspectow.demo.petclinic.appointment.AppointmentDao;
+import com.aspectran.aspectow.demo.petclinic.billing.Invoice;
+import com.aspectran.aspectow.demo.petclinic.billing.InvoiceDao;
+import com.aspectran.aspectow.demo.petclinic.billing.PaymentDao;
 import com.aspectran.aspectow.demo.petclinic.common.validation.ValidationResult;
 import com.aspectran.core.activity.Translet;
 import com.aspectran.core.component.bean.annotation.Autowired;
 import com.aspectran.core.component.bean.annotation.Component;
 import com.aspectran.core.component.bean.annotation.Dispatch;
 import com.aspectran.core.component.bean.annotation.Redirect;
+import com.aspectran.core.component.bean.annotation.Request;
 import com.aspectran.core.component.bean.annotation.RequestToGet;
 import com.aspectran.core.component.bean.annotation.RequestToPost;
 import com.aspectran.utils.StringUtils;
@@ -28,6 +34,9 @@ import org.jspecify.annotations.NonNull;
 
 import java.time.LocalDate;
 import java.util.Collection;
+import java.util.Collections;
+import java.util.List;
+import java.util.Map;
 import java.util.Objects;
 
 /**
@@ -40,17 +49,63 @@ public class PetController {
 
     private final OwnerDao ownerDao;
 
+    private final VaccinationDao vaccinationDao;
+
+    private final AppointmentDao appointmentDao;
+
+    private final VisitDao visitDao;
+
+    private final InvoiceDao invoiceDao;
+
+    private final PaymentDao paymentDao;
+
+    private final ClinicSessionHolder clinicSessionHolder;
+
     private final PetValidator validator;
 
 	@Autowired
-    public PetController(OwnerDao ownerDao, PetValidator validator) {
+    public PetController(OwnerDao ownerDao,
+                         VaccinationDao vaccinationDao,
+                         AppointmentDao appointmentDao,
+                         VisitDao visitDao,
+                         InvoiceDao invoiceDao,
+                         PaymentDao paymentDao,
+                         ClinicSessionHolder clinicSessionHolder,
+                         PetValidator validator) {
         this.ownerDao = ownerDao;
+        this.vaccinationDao = vaccinationDao;
+        this.appointmentDao = appointmentDao;
+        this.visitDao = visitDao;
+        this.invoiceDao = invoiceDao;
+        this.paymentDao = paymentDao;
+        this.clinicSessionHolder = clinicSessionHolder;
         this.validator = validator;
 	}
+
+    @Request("/pets/${petId}")
+    @Dispatch("pets/petDetails")
+    public void showPet(@NonNull Translet translet, @NonNull Integer ownerId, @NonNull Integer petId) {
+        Owner owner = findOwner(ownerId, petId);
+        Pet pet = owner.getPet(petId);
+        List<Vaccination> vaccinations = vaccinationDao.findByPetId(petId);
+        List<Visit> detailedVisits = visitDao.findByPetId(petId);
+        List<Integer> visitIds = detailedVisits.stream().map(Visit::getId).toList();
+        Map<Integer, Invoice> visitInvoices = visitIds.isEmpty()
+                ? Collections.emptyMap()
+                : invoiceDao.findMapByVisitIds(visitIds);
+
+        translet.setAttribute("owner", owner);
+        translet.setAttribute("pet", pet);
+        translet.setAttribute("vaccinations", vaccinations);
+        translet.setAttribute("detailedVisits", detailedVisits);
+        translet.setAttribute("visitInvoices", visitInvoices);
+        translet.setAttribute("appointments", appointmentDao.findByPetId(petId));
+    }
 
 	@RequestToGet("/pets/new")
     @Dispatch("pets/createOrUpdatePetForm")
 	public void initCreationForm(@NonNull Translet translet, @NonNull Integer ownerId) {
+        clinicSessionHolder.assertOwnerAccess(ownerId);
         Owner owner = findOwner(ownerId);
 		Pet pet = new Pet();
 		owner.addPet(pet);
@@ -58,11 +113,13 @@ public class PetController {
         translet.setAttribute("owner", owner);
         translet.setAttribute("pet", pet);
         translet.setAttribute("types", populatePetTypes());
+        translet.setAttribute("genders", PetGender.values());
     }
 
 	@RequestToPost("/pets/new")
     @Redirect("/owners/${ownerId}")
 	public void processCreationForm(@NonNull Translet translet, @NonNull Integer ownerId, @NonNull Pet pet) {
+        clinicSessionHolder.assertOwnerAccess(ownerId);
         Owner owner = findOwner(ownerId);
         PetType petType = findPetTypeById(pet.getTypeId());
         if (petType != null) {
@@ -83,6 +140,7 @@ public class PetController {
             translet.setAttribute("owner", owner);
             translet.setAttribute("pet", pet);
             translet.setAttribute("types", populatePetTypes());
+            translet.setAttribute("genders", PetGender.values());
             translet.setAttribute("errors", result.getErrors());
             translet.dispatch("pets/createOrUpdatePetForm");
             return;
@@ -98,17 +156,20 @@ public class PetController {
 	@RequestToGet("/pets/${petId}/edit")
     @Dispatch("pets/createOrUpdatePetForm")
 	public void initUpdateForm(@NonNull Translet translet, @NonNull Integer ownerId, @NonNull Integer petId) {
+        clinicSessionHolder.assertOwnerAccess(ownerId);
         Owner owner = findOwner(ownerId, petId);
         Pet pet = owner.getPet(petId);
 
         translet.setAttribute("owner", owner);
         translet.setAttribute("pet", pet);
         translet.setAttribute("types", populatePetTypes());
+        translet.setAttribute("genders", PetGender.values());
     }
 
 	@RequestToPost("/pets/${petId}/edit")
-    @Redirect("/owners/${ownerId}")
+    @Redirect("/owners/${ownerId}/pets/${petId}")
 	public void processUpdateForm(@NonNull Translet translet, @NonNull Integer ownerId, @NonNull Integer petId, Pet pet) {
+        clinicSessionHolder.assertOwnerAccess(ownerId);
         Owner owner = findOwner(ownerId);
         ValidationResult result = validator.validate(translet, pet);
 
@@ -137,6 +198,7 @@ public class PetController {
             translet.setAttribute("owner", owner);
             translet.setAttribute("pet", pet);
             translet.setAttribute("types", populatePetTypes());
+            translet.setAttribute("genders", PetGender.values());
             translet.setAttribute("errors", result.getErrors());
             translet.dispatch("pets/createOrUpdatePetForm");
             return;
@@ -149,6 +211,27 @@ public class PetController {
 
         translet.getOutputFlashMap().put("message", "Pet details has been edited");
 	}
+
+    @RequestToPost("/pets/${petId}/delete")
+    @Redirect("/owners/${ownerId}")
+    public void deletePet(@NonNull Translet translet, @NonNull Integer ownerId, @NonNull Integer petId) {
+        clinicSessionHolder.assertOwnerAccess(ownerId);
+        Owner owner = findOwner(ownerId, petId);
+        Pet pet = owner.getPet(petId);
+        if (pet != null) {
+            List<Integer> visitIds = visitDao.findIdsByPetIds(List.of(petId));
+            List<Integer> invoiceIds = invoiceDao.findIdsByVisitIds(visitIds);
+            paymentDao.deleteByInvoiceIds(invoiceIds);
+            invoiceDao.deleteByIds(invoiceIds);
+            visitDao.deleteItemsByVisitIds(visitIds);
+            visitDao.clearAppointmentReferenceByPetId(petId);
+            appointmentDao.deleteByPetId(petId);
+            vaccinationDao.deleteByPetId(petId);
+            owner.getPets().remove(pet);
+            ownerDao.save(owner);
+            translet.getOutputFlashMap().put("message", "Pet has been removed");
+        }
+    }
 
     private Collection<PetType> populatePetTypes() {
         return ownerDao.findPetTypes();

@@ -1,0 +1,48 @@
+<!DOCTYPE html>
+<html xmlns:th="https://www.thymeleaf.org"
+      th:replace="~{fragments/layout :: layout(~{::content}, 'account')}">
+
+<th:block th:fragment="content">
+    <div class="row justify-content-center">
+        <div class="col-lg-8">
+            <th:block th:insert="~{fragments/alert}" />
+
+            <div class="card shadow-sm">
+                <div class="card-header py-3">
+                    <h2 class="h4 mb-0">
+                        <i class="bi bi-person-plus me-2" aria-hidden="true"></i>
+                        <span th:text="#{account.register.title}">Owner Registration</span>
+                    </h2>
+                </div>
+                <div class="card-body p-4">
+                    <form th:action="@{/account/register}" method="post">
+                        <h3 class="h6 text-uppercase text-body-secondary mb-3" th:text="#{account.section.credentials}">Account Credentials</h3>
+                        <input th:replace="~{fragments/inputField :: input ('text', #{account.username}, 'username', ${form.username})}"/>
+                        <input th:replace="~{fragments/inputField :: input ('password', #{account.password}, 'password', '')}"/>
+                        <input th:replace="~{fragments/inputField :: input ('password', #{account.confirmPassword}, 'repeatedPassword', '')}"/>
+                        <input th:replace="~{fragments/inputField :: input ('email', #{owner.email}, 'email', ${form.email})}"/>
+
+                        <h3 class="h6 text-uppercase text-body-secondary mt-4 mb-3" th:text="#{account.section.ownerInfo}">Owner Information</h3>
+                        <input th:replace="~{fragments/inputField :: input ('text', 'First Name', 'firstName', ${form.firstName})}"/>
+                        <input th:replace="~{fragments/inputField :: input ('text', 'Last Name', 'lastName', ${form.lastName})}"/>
+                        <input th:replace="~{fragments/inputField :: input ('text', 'Address', 'address', ${form.address})}"/>
+                        <input th:replace="~{fragments/inputField :: input ('text', 'City', 'city', ${form.city})}"/>
+                        <input th:replace="~{fragments/inputField :: input ('text', 'Telephone', 'telephone', ${form.telephone})}"/>
+
+                        <div class="row mt-4">
+                            <div class="col-sm-9 offset-sm-3 d-flex flex-wrap gap-2">
+                                <button type="submit" class="btn btn-primary">
+                                    <i class="bi bi-check-lg me-1" aria-hidden="true"></i>
+                                    <span th:text="#{account.register.submit}">Create Account</span>
+                                </button>
+                                <a class="btn btn-outline-secondary" th:href="@{/account/login}" th:text="#{account.login.title}">Sign In</a>
+                            </div>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</th:block>
+
+</html>

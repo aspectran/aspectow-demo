@@ -1,0 +1,242 @@
+<!DOCTYPE html>
+<html xmlns:th="https://www.thymeleaf.org"
+      th:replace="~{fragments/layout :: layout(~{::content}, 'appointments')}">
+
+<th:block th:fragment="content">
+    <div class="row justify-content-center">
+        <div class="col-lg-9">
+            <th:block th:insert="~{fragments/alert}" />
+
+            <div class="d-flex flex-wrap justify-content-between align-items-center mb-3 gap-2">
+                <h2 class="h3 mb-0">
+                    <i class="bi bi-calendar-check me-2" aria-hidden="true"></i>
+                    <span th:text="#{appointment.book.title}">Book an Appointment</span>
+                </h2>
+                <a class="btn btn-outline-secondary btn-sm"
+                   th:href="${clinicSession != null and clinicSession.staff} ? @{/desk/appointments} : @{/appointments}">
+                    <i class="bi bi-arrow-left me-1" aria-hidden="true"></i>Back to Appointments
+                </a>
+            </div>
+
+            <div class="card shadow-sm">
+                <div class="card-header py-3">
+                    <h3 class="h5 mb-0" th:text="#{appointment.book.step1}">1. Select Patient, Veterinarian &amp; Time Slot</h3>
+                </div>
+                <div class="card-body p-4">
+                    <form id="appointment-form" th:action="@{/appointments/confirm}" method="post">
+                        <!-- Owner Selection (Staff vs Owner) -->
+                        <div class="row mb-3" th:if="${clinicSession != null and clinicSession.staff}">
+                            <label for="ownerId" class="col-sm-3 col-form-label fw-semibold text-sm-end">Owner</label>
+                            <div class="col-sm-9">
+                                <select id="ownerId" name="ownerId" class="form-select" onchange="reloadOwnerPets(this.value)">
+                                    <option th:each="o : ${owners}" th:value="${o.id}"
+                                            th:selected="${o.id == form.ownerId}"
+                                            th:text="${o.firstName + ' ' + o.lastName + ' (' + o.telephone + ')'}">Owner</option>
+                                </select>
+                            </div>
+                        </div>
+                        <th:block th:if="${clinicSession == null or !clinicSession.staff}">
+                            <input type="hidden" name="ownerId" th:value="${form.ownerId}"/>
+                            <div class="row mb-3" th:if="${selectedOwner != null}">
+                                <label class="col-sm-3 col-form-label fw-semibold text-sm-end">Owner</label>
+                                <div class="col-sm-9">
+                                    <span class="form-control-plaintext fw-bold"
+                                          th:text="${selectedOwner.firstName + ' ' + selectedOwner.lastName}">Owner</span>
+                                </div>
+                            </div>
+                        </th:block>
+
+                        <!-- Pet Selection -->
+                        <div class="row mb-3" th:with="valid=${errors == null || !errors.containsKey('petId')}">
+                            <label for="petId" class="col-sm-3 col-form-label fw-semibold text-sm-end">Pet</label>
+                            <div class="col-sm-9">
+                                <select id="petId" name="petId" class="form-select"
+                                        th:classappend="${!valid ? 'is-invalid' : ''}" required>
+                                    <option value="" th:if="${#lists.isEmpty(pets)}">-- No pets registered for this owner --</option>
+                                    <option th:each="p : ${pets}" th:value="${p.id}"
+                                            th:selected="${p.id == form.petId}"
+                                            th:text="${p.name + ' (' + p.type + (p.breed != null ? ' · ' + p.breed : '') + ')'}">Leo (cat)</option>
+                                </select>
+                                <div th:if="${!valid}" class="invalid-feedback" th:text="${errors['petId']}">Error</div>
+                                <div th:if="${#lists.isEmpty(pets) and selectedOwner != null}" class="form-text text-warning-emphasis">
+                                    Please <a th:href="@{/owners/__${selectedOwner.id}__/pets/new}">register a pet</a> first before booking.
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Medical Service Selection -->
+                        <div class="row mb-3">
+                            <label for="serviceId" class="col-sm-3 col-form-label fw-semibold text-sm-end"
+                                   th:text="#{appointment.service}">Medical Service</label>
+                            <div class="col-sm-9">
+                                <select id="serviceId" name="serviceId" class="form-select">
+                                    <option value="">-- General / Unspecified --</option>
+                                    <option th:each="svc : ${services}" th:value="${svc.id}"
+                                            th:selected="${svc.id == form.serviceId}"
+                                            th:text="${svc.name + ' ($' + #numbers.formatDecimal(svc.unitPrice, 1, 'COMMA', 2, 'POINT') + ', ' + svc.durationMinutes + 'm)'}">
+                                        General Consultation
+                                    </option>
+                                </select>
+                            </div>
+                        </div>
+
+                        <!-- Veterinarian Selection -->
+                        <div class="row mb-3" th:with="valid=${errors == null || !errors.containsKey('vetId')}">
+                            <label for="vetId" class="col-sm-3 col-form-label fw-semibold text-sm-end"
+                                   th:text="#{appointment.vet}">Veterinarian</label>
+                            <div class="col-sm-9">
+                                <select id="vetId" name="vetId" class="form-select"
+                                        th:classappend="${!valid ? 'is-invalid' : ''}" onchange="refreshTimeSlots()">
+                                    <option th:each="v : ${vets}" th:value="${v.id}"
+                                            th:selected="${v.id == form.vetId}"
+                                            th:text="${'Dr. ' + v.firstName + ' ' + v.lastName + (v.nrOfSpecialties > 0 ? ' [' + #strings.listJoin(v.specialties, ', ') + ']' : ' [General]')}">
+                                        Dr. James Carter
+                                    </option>
+                                </select>
+                                <div th:if="${!valid}" class="invalid-feedback" th:text="${errors['vetId']}">Error</div>
+                            </div>
+                        </div>
+
+                        <!-- Date Selection -->
+                        <div class="row mb-3" th:with="valid=${errors == null || !errors.containsKey('appointmentDate')}">
+                            <label for="appointmentDate" class="col-sm-3 col-form-label fw-semibold text-sm-end"
+                                   th:text="#{appointment.date}">Date</label>
+                            <div class="col-sm-9">
+                                <input type="date" id="appointmentDate" name="appointmentDate"
+                                       class="form-control" th:classappend="${!valid ? 'is-invalid' : ''}"
+                                       th:value="${form.appointmentDate}"
+                                       th:attr="min=${#temporals.format(#temporals.createToday(), 'yyyy-MM-dd')}"
+                                       onchange="refreshTimeSlots()" required/>
+                                <div th:if="${!valid}" class="invalid-feedback" th:text="${errors['appointmentDate']}">Error</div>
+                            </div>
+                        </div>
+
+                        <!-- Time Slot Selection -->
+                        <div class="row mb-3" th:with="valid=${errors == null || !errors.containsKey('appointmentTime')}">
+                            <label class="col-sm-3 col-form-label fw-semibold text-sm-end"
+                                   th:text="#{appointment.time}">Time Slot</label>
+                            <div class="col-sm-9">
+                                <input type="hidden" id="appointmentTime" name="appointmentTime" th:value="${form.appointmentTime}"/>
+                                <div id="slots-container" class="d-flex flex-wrap gap-2">
+                                    <button th:each="slot : ${availableSlots}"
+                                            type="button"
+                                            class="btn btn-sm font-monospace slot-btn"
+                                            th:classappend="${!slot.available} ? 'btn-outline-secondary disabled opacity-50' : (${slot.time == form.appointmentTime} ? 'btn-primary' : 'btn-outline-primary')"
+                                            th:disabled="${!slot.available}"
+                                            th:data-time="${slot.time}"
+                                            onclick="selectTimeSlot(this.dataset.time)"
+                                            th:text="${slot.time}">09:30</button>
+                                </div>
+                                <div id="slots-empty" class="text-body-secondary small fst-italic mt-1"
+                                     th:style="${#lists.isEmpty(availableSlots)} ? '' : 'display:none;'">
+                                    No clinic schedule available for the selected veterinarian on this date. Please try another date or veterinarian.
+                                </div>
+                                <div th:if="${!valid}" class="text-danger small mt-1" th:text="${errors['appointmentTime']}">Error</div>
+                            </div>
+                        </div>
+
+                        <!-- Reason & Urgent -->
+                        <input th:replace="~{fragments/inputField :: input ('textarea', #{appointment.reason}, 'reason', ${form.reason})}"/>
+
+                        <div class="row mb-3">
+                            <div class="col-sm-9 offset-sm-3">
+                                <div class="form-check">
+                                    <input class="form-check-input" type="checkbox" id="urgent" name="urgent"
+                                           value="true" th:checked="${form.urgent}"/>
+                                    <label class="form-check-label text-danger-emphasis fw-semibold" for="urgent">
+                                        <i class="bi bi-exclamation-circle me-1" aria-hidden="true"></i>
+                                        <span th:text="#{appointment.urgent.hint}">Mark as urgent / priority symptoms</span>
+                                    </label>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="row mt-4">
+                            <div class="col-sm-9 offset-sm-3 d-flex flex-wrap gap-2">
+                                <button type="submit" class="btn btn-primary" th:disabled="${#lists.isEmpty(pets)}">
+                                    <i class="bi bi-arrow-right-circle me-1" aria-hidden="true"></i>
+                                    <span th:text="#{appointment.book.review}">Review Appointment</span>
+                                </button>
+                                <a class="btn btn-outline-secondary"
+                                   th:href="${clinicSession != null and clinicSession.staff} ? @{/desk/appointments} : @{/appointments}">Cancel</a>
+                            </div>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script th:inline="javascript">
+        const slotsApiUrl = /*[[@{/appointments/available-slots}]]*/ '/appointments/available-slots';
+        const newFormUrl = /*[[@{/appointments/new}]]*/ '/appointments/new';
+
+        function reloadOwnerPets(ownerId) {
+            const params = new URLSearchParams();
+            if (ownerId) params.set('ownerId', ownerId);
+            const vetId = document.getElementById('vetId')?.value;
+            const serviceId = document.getElementById('serviceId')?.value;
+            const date = document.getElementById('appointmentDate')?.value;
+            if (vetId) params.set('vetId', vetId);
+            if (serviceId) params.set('serviceId', serviceId);
+            if (date) params.set('appointmentDate', date);
+            window.location.href = newFormUrl + '?' + params.toString();
+        }
+
+        function selectTimeSlot(time) {
+            document.getElementById('appointmentTime').value = time;
+            document.querySelectorAll('.slot-btn').forEach(btn => {
+                if (btn.disabled) return;
+                if (btn.dataset.time === time) {
+                    btn.classList.remove('btn-outline-primary');
+                    btn.classList.add('btn-primary');
+                } else {
+                    btn.classList.remove('btn-primary');
+                    btn.classList.add('btn-outline-primary');
+                }
+            });
+        }
+
+        function refreshTimeSlots() {
+            const vetId = document.getElementById('vetId').value;
+            const date = document.getElementById('appointmentDate').value;
+            const container = document.getElementById('slots-container');
+            const emptyMsg = document.getElementById('slots-empty');
+            const hiddenTime = document.getElementById('appointmentTime');
+            hiddenTime.value = '';
+
+            if (!vetId || !date) {
+                container.innerHTML = '';
+                emptyMsg.style.display = 'block';
+                return;
+            }
+
+            fetch(slotsApiUrl + '?vetId=' + encodeURIComponent(vetId) + '&date=' + encodeURIComponent(date))
+                .then(r => r.json())
+                .then(data => {
+                    const slots = data.slots || [];
+                    container.innerHTML = '';
+                    if (slots.length === 0) {
+                        emptyMsg.style.display = 'block';
+                        return;
+                    }
+                    emptyMsg.style.display = 'none';
+                    slots.forEach(slot => {
+                        const btn = document.createElement('button');
+                        btn.type = 'button';
+                        btn.dataset.time = slot.time;
+                        btn.textContent = slot.time;
+                        btn.className = 'btn btn-sm font-monospace slot-btn ' +
+                            (slot.available ? 'btn-outline-primary' : 'btn-outline-secondary disabled opacity-50');
+                        btn.disabled = !slot.available;
+                        if (slot.available) {
+                            btn.addEventListener('click', () => selectTimeSlot(slot.time));
+                        }
+                        container.appendChild(btn);
+                    });
+                });
+        }
+    </script>
+</th:block>
+
+</html>

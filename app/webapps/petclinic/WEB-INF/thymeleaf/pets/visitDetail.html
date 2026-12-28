@@ -1,0 +1,132 @@
+<!DOCTYPE html>
+<html xmlns:th="https://www.thymeleaf.org"
+      th:replace="~{fragments/layout :: layout(~{::content}, 'owners')}">
+
+<th:block th:fragment="content">
+    <th:block th:insert="~{fragments/alert}" />
+
+    <div class="d-flex flex-wrap justify-content-between align-items-center mb-3 gap-2">
+        <div>
+            <h2 class="h3 mb-1">
+                <i class="bi bi-journal-medical me-2" aria-hidden="true"></i>
+                <span th:text="#{visit.emr.detailTitle}">Clinical Visit Record</span>
+                <span th:if="${visit.visitType != null}" class="badge border fs-6 ms-2"
+                      th:classappend="${visit.visitType.badgeClass}"
+                      th:text="#{${visit.visitType.messageKey}(${visit.visitType.label})}">Checkup</span>
+            </h2>
+            <div class="text-body-secondary small">
+                <span class="font-monospace" th:text="${#temporals.format(visit.date, 'yyyy-MM-dd')}">2026-12-28</span>
+                <span th:if="${visit.vet != null}" class="ms-2"
+                      th:text="${'· Dr. ' + visit.vet.firstName + ' ' + visit.vet.lastName}">Dr. Carter</span>
+            </div>
+        </div>
+        <div class="d-flex flex-wrap gap-2">
+            <a th:if="${invoice != null}" th:href="@{/billing/invoices/__${invoice.id}__}" class="btn btn-primary btn-sm">
+                <i class="bi bi-receipt me-1" aria-hidden="true"></i>View Invoice (<span th:text="${invoice.invoiceNo}">INV</span>)
+            </a>
+            <a th:href="@{/owners/__${owner.id}__/pets/__${pet.id}__}" class="btn btn-outline-secondary btn-sm">
+                <i class="bi bi-arrow-left me-1" aria-hidden="true"></i>Back to Pet Chart
+            </a>
+        </div>
+    </div>
+
+    <div class="card shadow-sm mb-4">
+        <div class="card-header py-2">
+            <h3 class="h6 mb-0 text-body-secondary">Clinical Summary &amp; Vitals</h3>
+        </div>
+        <table class="table table-striped align-middle mb-0">
+            <colgroup>
+                <col style="width: 26%;">
+                <col>
+            </colgroup>
+            <tbody class="table-group-divider">
+            <tr>
+                <th>Patient / Owner</th>
+                <td>
+                    <a class="fw-semibold text-decoration-none" th:href="@{/owners/__${owner.id}__/pets/__${pet.id}__}"
+                       th:text="${pet.name}">Leo</a>
+                    <span class="text-body-secondary ms-1" th:text="${'(' + owner.firstName + ' ' + owner.lastName + ')'}"></span>
+                </td>
+            </tr>
+            <tr th:if="${visit.appointment != null}">
+                <th>Linked Appointment</th>
+                <td>
+                    <a class="font-monospace fw-semibold text-decoration-none"
+                       th:href="@{/appointments/__${visit.appointment.id}__}"
+                       th:text="${visit.appointment.appointmentNo}">APT-001</a>
+                </td>
+            </tr>
+            <tr>
+                <th>Measured Vitals</th>
+                <td class="font-monospace">
+                    Weight: <strong th:text="${visit.weightKg != null ? visit.weightKg + ' kg' : '-'}">-</strong>
+                    <span class="mx-2 text-body-secondary">|</span>
+                    Temp: <strong th:text="${visit.temperatureC != null ? visit.temperatureC + ' °C' : '-'}">-</strong>
+                </td>
+            </tr>
+            <tr th:if="${visit.chiefComplaint != null and !visit.chiefComplaint.isBlank()}">
+                <th>Chief Complaint</th>
+                <td th:text="${visit.chiefComplaint}">-</td>
+            </tr>
+            <tr th:if="${visit.diagnosis != null and !visit.diagnosis.isBlank()}">
+                <th>Diagnosis</th>
+                <td class="fw-semibold" th:text="${visit.diagnosis}">-</td>
+            </tr>
+            <tr>
+                <th>Treatment Summary</th>
+                <td th:text="${visit.description}">-</td>
+            </tr>
+            <tr th:if="${visit.prescriptionNotes != null and !visit.prescriptionNotes.isBlank()}">
+                <th>Prescription &amp; Instructions</th>
+                <td th:text="${visit.prescriptionNotes}">-</td>
+            </tr>
+            <tr th:if="${visit.followUpDate != null}">
+                <th>Follow-up Recommended</th>
+                <td class="font-monospace" th:text="${#temporals.format(visit.followUpDate, 'yyyy-MM-dd')}">-</td>
+            </tr>
+            </tbody>
+        </table>
+    </div>
+
+    <div class="card shadow-sm">
+        <div class="card-header py-2 d-flex justify-content-between align-items-center">
+            <h3 class="h6 mb-0 text-body-secondary">Procedures &amp; Services Performed</h3>
+            <span class="badge bg-secondary-subtle text-body-secondary" th:text="${visit.items.size()}">0</span>
+        </div>
+        <div th:if="${!visit.items.isEmpty()}" class="table-responsive">
+            <table class="table table-striped align-middle mb-0">
+                <thead>
+                <tr>
+                    <th>Service</th>
+                    <th class="text-center">Qty</th>
+                    <th class="text-end">Unit Price</th>
+                    <th class="text-end">Line Total</th>
+                    <th>Notes</th>
+                </tr>
+                </thead>
+                <tbody class="table-group-divider">
+                <tr th:each="item : ${visit.items}">
+                    <td class="fw-semibold" th:text="${item.serviceName}">Consultation</td>
+                    <td class="text-center font-monospace" th:text="${item.quantity}">1</td>
+                    <td class="text-end font-monospace" th:text="${'$' + #numbers.formatDecimal(item.unitPrice, 1, 'COMMA', 2, 'POINT')}">$35.00</td>
+                    <td class="text-end font-monospace fw-semibold" th:text="${'$' + #numbers.formatDecimal(item.lineTotal, 1, 'COMMA', 2, 'POINT')}">$35.00</td>
+                    <td class="small text-body-secondary" th:text="${item.notes}"></td>
+                </tr>
+                </tbody>
+                <tfoot>
+                <tr class="table-light">
+                    <td colspan="3" class="text-end fw-semibold">Total Charges:</td>
+                    <td class="text-end font-monospace fw-bold"
+                        th:text="${'$' + #numbers.formatDecimal(visit.totalAmount, 1, 'COMMA', 2, 'POINT')}">$0.00</td>
+                    <td></td>
+                </tr>
+                </tfoot>
+            </table>
+        </div>
+        <div th:if="${visit.items.isEmpty()}" class="card-body text-body-secondary small fst-italic">
+            No itemized procedures were attached to this visit record.
+        </div>
+    </div>
+</th:block>
+
+</html>

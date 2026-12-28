@@ -1,0 +1,133 @@
+<!DOCTYPE html>
+<html xmlns:th="https://www.thymeleaf.org"
+      th:replace="~{fragments/layout :: layout(~{::content}, 'account')}">
+
+<th:block th:fragment="content">
+    <div class="row justify-content-center g-4">
+        <div class="col-lg-5">
+            <th:block th:insert="~{fragments/alert}" />
+
+            <div th:if="${param.retry}" class="alert alert-danger d-flex align-items-center" role="alert">
+                <i class="bi bi-exclamation-octagon-fill me-2" aria-hidden="true"></i>
+                <span th:text="#{account.login.retry}">Invalid username or password.</span>
+            </div>
+            <div th:if="${param.created}" class="alert alert-success d-flex align-items-center" role="alert">
+                <i class="bi bi-check-circle-fill me-2" aria-hidden="true"></i>
+                <span th:text="#{account.login.created}">Your account has been created. Please sign in.</span>
+            </div>
+            <div th:if="${param.logout}" class="alert alert-info d-flex align-items-center" role="alert">
+                <i class="bi bi-info-circle-fill me-2" aria-hidden="true"></i>
+                <span th:text="#{account.login.logout}">You have been signed out.</span>
+            </div>
+
+            <div class="card shadow-sm">
+                <div class="card-header py-3">
+                    <h2 class="h4 mb-0">
+                        <i class="bi bi-box-arrow-in-right me-2" aria-hidden="true"></i>
+                        <span th:text="#{account.login.title}">Sign In</span>
+                    </h2>
+                </div>
+                <div class="card-body p-4">
+                    <form th:action="@{/account/login}" method="post">
+                        <input type="hidden" name="referer" th:value="${referer}" th:if="${referer != null}"/>
+                        <div class="mb-3">
+                            <label for="username" class="form-label fw-semibold" th:text="#{account.username}">Username</label>
+                            <input type="text" class="form-control" id="username" name="username"
+                                   value="george" required autofocus/>
+                        </div>
+                        <div class="mb-3">
+                            <label for="password" class="form-label fw-semibold" th:text="#{account.password}">Password</label>
+                            <input type="password" class="form-control" id="password" name="password"
+                                   value="petclinic" required/>
+                            <div class="form-text" th:text="#{account.login.demoHint}">
+                                Default demo password for all sample accounts is <code>petclinic</code>.
+                            </div>
+                        </div>
+                        <div class="d-grid gap-2 mt-4">
+                            <button type="submit" class="btn btn-primary">
+                                <i class="bi bi-box-arrow-in-right me-1" aria-hidden="true"></i>
+                                <span th:text="#{account.login.submit}">Sign In</span>
+                            </button>
+                            <a th:href="@{/account/register}" class="btn btn-outline-secondary">
+                                <i class="bi bi-person-plus me-1" aria-hidden="true"></i>
+                                <span th:text="#{account.register.link}">Create New Owner Account</span>
+                            </a>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-lg-5">
+            <div class="card shadow-sm h-100">
+                <div class="card-header py-3">
+                    <h3 class="h5 mb-0">
+                        <i class="bi bi-lightning-charge me-2 text-warning" aria-hidden="true"></i>
+                        <span th:text="#{account.demo.title}">One-Click Demo Role Login</span>
+                    </h3>
+                </div>
+                <div class="card-body p-4 d-flex flex-column gap-3">
+                    <p class="text-body-secondary small mb-1" th:text="#{account.demo.subtitle}">
+                        Try PetClinic immediately from different perspectives without manual typing:
+                    </p>
+
+                    <div class="border rounded p-3 bg-body-tertiary">
+                        <div class="d-flex justify-content-between align-items-center mb-2">
+                            <div>
+                                <span class="badge bg-info-subtle text-info-emphasis border border-info-subtle me-1">OWNER</span>
+                                <strong>George Franklin</strong>
+                                <span class="text-body-secondary small font-monospace ms-1">(george)</span>
+                            </div>
+                            <form th:action="@{/account/demo-login}" method="post">
+                                <input type="hidden" name="username" value="george"/>
+                                <input type="hidden" name="referer" th:value="${referer}" th:if="${referer != null}"/>
+                                <button type="submit" class="btn btn-sm btn-outline-info">Sign In</button>
+                            </form>
+                        </div>
+                        <p class="small text-body-secondary mb-0">
+                            Manage own profile, view pet chart (Leo), and add/edit own pets.
+                        </p>
+                    </div>
+
+                    <div class="border rounded p-3 bg-body-tertiary">
+                        <div class="d-flex justify-content-between align-items-center mb-2">
+                            <div>
+                                <span class="badge bg-success-subtle text-success-emphasis border border-success-subtle me-1">VET</span>
+                                <strong>Dr. Helen Leary</strong>
+                                <span class="text-body-secondary small font-monospace ms-1">(helen)</span>
+                            </div>
+                            <form th:action="@{/account/demo-login}" method="post">
+                                <input type="hidden" name="username" value="helen"/>
+                                <input type="hidden" name="referer" th:value="${referer}" th:if="${referer != null}"/>
+                                <button type="submit" class="btn btn-sm btn-outline-success">Sign In</button>
+                            </form>
+                        </div>
+                        <p class="small text-body-secondary mb-0">
+                            Register owners, record clinical visits, and administer vaccinations.
+                        </p>
+                    </div>
+
+                    <div class="border rounded p-3 bg-body-tertiary">
+                        <div class="d-flex justify-content-between align-items-center mb-2">
+                            <div>
+                                <span class="badge bg-warning-subtle text-warning-emphasis border border-warning-subtle me-1">ADMIN</span>
+                                <strong>Clinic Manager</strong>
+                                <span class="text-body-secondary small font-monospace ms-1">(admin)</span>
+                            </div>
+                            <form th:action="@{/account/demo-login}" method="post">
+                                <input type="hidden" name="username" value="admin"/>
+                                <input type="hidden" name="referer" th:value="${referer}" th:if="${referer != null}"/>
+                                <button type="submit" class="btn btn-sm btn-outline-warning">Sign In</button>
+                            </form>
+                        </div>
+                        <p class="small text-body-secondary mb-0">
+                            Full clinic access including veterinarian management and owner deletion.
+                        </p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</th:block>
+
+</html>

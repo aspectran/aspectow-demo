@@ -26,7 +26,7 @@ import com.aspectran.core.component.bean.annotation.Request;
  * Also see how a view that resolves to "error" has been added ("error.html").
  */
 @Component
-public class CrashController {
+public class CrashActivity {
 
     @Request("/oups")
 	public String triggerException() {

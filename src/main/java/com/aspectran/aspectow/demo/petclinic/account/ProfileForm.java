@@ -19,8 +19,10 @@ import com.aspectran.aspectow.demo.petclinic.common.validation.constraints.Telep
 import com.aspectran.aspectow.demo.petclinic.owner.Owner;
 import jakarta.validation.constraints.Email;
 import jakarta.validation.constraints.NotBlank;
+import jakarta.validation.constraints.NotNull;
 import jakarta.validation.constraints.Size;
 import jakarta.validation.groups.Default;
+import org.jspecify.annotations.NonNull;
 
 /**
  * Form command object for updating the signed-in user's profile and linked owner contact details.
@@ -61,7 +63,8 @@ public class ProfileForm {
     public interface OwnerProfile {
     }
 
-    public static ProfileForm from(ClinicUser user, Owner owner) {
+    @NonNull
+    public static ProfileForm from(@NotNull ClinicUser user, Owner owner) {
         ProfileForm form = new ProfileForm();
         form.setDisplayName(user.getDisplayName());
         form.setEmail(user.getEmail());

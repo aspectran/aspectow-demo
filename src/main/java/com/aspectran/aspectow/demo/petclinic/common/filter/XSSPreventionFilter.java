@@ -142,7 +142,7 @@ public class XSSPreventionFilter {
             }
 
             // Avoid null characters
-            value = value.replaceAll("\0", "");
+            value = value.replace("\0", "");
 
             // Remove all sections that match a pattern
             if (patterns != null) {

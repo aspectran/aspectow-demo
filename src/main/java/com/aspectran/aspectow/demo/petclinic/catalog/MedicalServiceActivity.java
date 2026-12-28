@@ -32,14 +32,14 @@ import java.util.List;
  * <p>Created: 2026-12-28</p>
  */
 @Component
-public class MedicalServiceController {
+public class MedicalServiceActivity {
 
     private final MedicalServiceDao medicalServiceDao;
 
     private final VetDao vetDao;
 
     @Autowired
-    public MedicalServiceController(MedicalServiceDao medicalServiceDao, VetDao vetDao) {
+    public MedicalServiceActivity(MedicalServiceDao medicalServiceDao, VetDao vetDao) {
         this.medicalServiceDao = medicalServiceDao;
         this.vetDao = vetDao;
     }

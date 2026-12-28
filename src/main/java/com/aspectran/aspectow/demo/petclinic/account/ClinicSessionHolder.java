@@ -44,11 +44,10 @@ public class ClinicSessionHolder extends InstantActivitySupport {
     }
 
     public ClinicSession get(boolean create) {
-        Activity activity = getActivityContext().getCurrentActivity();
-        if (activity == null || !activity.hasSessionAdapter()) {
+        SessionAdapter sessionAdapter = getSessionAdapter();
+        if (sessionAdapter == null) {
             return null;
         }
-        SessionAdapter sessionAdapter = activity.getSessionAdapter();
         if (!create && sessionAdapter.getId(false) == null) {
             return null;
         }
@@ -90,14 +89,9 @@ public class ClinicSessionHolder extends InstantActivitySupport {
     }
 
     public void expire() {
-        if (getActivityContext().hasCurrentActivity()) {
-            Activity activity = getActivityContext().getCurrentActivity();
-            if (activity.hasSessionAdapter()) {
-                SessionAdapter sessionAdapter = activity.getSessionAdapter();
-                if (sessionAdapter.getId(false) != null) {
-                    sessionAdapter.invalidate();
-                }
-            }
+        SessionAdapter sessionAdapter = getSessionAdapter();
+        if (sessionAdapter != null && sessionAdapter.getId(false) != null) {
+            sessionAdapter.invalidate();
         }
     }
 

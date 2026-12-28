@@ -51,7 +51,7 @@ import java.util.Objects;
  * <p>Created: 2026-12-28</p>
  */
 @Component("/admin/codes")
-public class AdminCodeController {
+public class AdminCodeActivity {
 
     private final OwnerDao ownerDao;
     private final VetDao vetDao;
@@ -60,7 +60,7 @@ public class AdminCodeController {
     private final ClinicSessionHolder clinicSessionHolder;
 
     @Autowired
-    public AdminCodeController(OwnerDao ownerDao,
+    public AdminCodeActivity(OwnerDao ownerDao,
                                VetDao vetDao,
                                MedicalServiceDao medicalServiceDao,
                                VetScheduleDao vetScheduleDao,

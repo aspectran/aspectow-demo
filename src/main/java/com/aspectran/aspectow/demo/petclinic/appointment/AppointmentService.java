@@ -28,6 +28,7 @@ import com.aspectran.aspectow.demo.petclinic.vet.VetSchedule;
 import com.aspectran.aspectow.demo.petclinic.vet.VetScheduleDao;
 import com.aspectran.core.component.bean.annotation.Autowired;
 import com.aspectran.core.component.bean.annotation.Component;
+import com.aspectran.jpa.tx.Transactional;
 import com.aspectran.utils.ExceptionUtils;
 import com.aspectran.utils.StringUtils;
 import org.jspecify.annotations.NonNull;
@@ -74,6 +75,7 @@ public class AppointmentService {
         this.medicalServiceDao = medicalServiceDao;
     }
 
+    @Transactional(readOnly = true)
     public List<TimeSlot> getAvailableSlots(int vetId, LocalDate date) {
         if (date == null || date.isBefore(LocalDate.now())) {
             return Collections.emptyList();
@@ -107,6 +109,7 @@ public class AppointmentService {
         return slots;
     }
 
+    @Transactional
     public Appointment bookAppointment(@NonNull AppointmentForm form, @NonNull ClinicSession actor) {
         if (!actor.canAccessOwner(form.getOwnerId())) {
             throw new ClinicAccessDeniedException("You do not have permission to book an appointment for this owner.");
@@ -168,6 +171,7 @@ public class AppointmentService {
         return appointment;
     }
 
+    @Transactional
     public Appointment transitionStatus(int appointmentId,
                                           @NonNull AppointmentStatus targetStatus,
                                           String notes,
@@ -200,6 +204,7 @@ public class AppointmentService {
         return appointment;
     }
 
+    @NonNull
     private static String generateAppointmentNo(@NonNull LocalDate date) {
         String suffix = UUID.randomUUID().toString().replace("-", "").substring(0, 6).toUpperCase();
         return "APT-" + date.format(DATE_NO_FORMATTER) + "-" + suffix;

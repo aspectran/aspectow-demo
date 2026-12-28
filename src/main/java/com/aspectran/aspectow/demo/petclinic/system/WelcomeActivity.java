@@ -48,7 +48,7 @@ import java.util.Map;
  * widgets for pet owners, veterinarians, and clinic administrators.
  */
 @Component
-public class WelcomeController {
+public class WelcomeActivity {
 
     private final OwnerDao ownerDao;
     private final VetDao vetDao;
@@ -59,7 +59,7 @@ public class WelcomeController {
     private final ClinicSessionHolder clinicSessionHolder;
 
     @Autowired
-    public WelcomeController(OwnerDao ownerDao,
+    public WelcomeActivity(OwnerDao ownerDao,
                              VetDao vetDao,
                              MedicalServiceDao medicalServiceDao,
                              AppointmentDao appointmentDao,

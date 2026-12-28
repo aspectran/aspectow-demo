@@ -49,7 +49,7 @@ import java.util.Objects;
  * @author Dave Syer
  */
 @Component("/owners/${ownerId}/pets/${petId}/visits")
-public class VisitController {
+public class VisitActivity {
 
     private final OwnerDao ownerDao;
     private final VisitDao visitDao;
@@ -62,7 +62,7 @@ public class VisitController {
     private final DefaultValidator validator;
 
     @Autowired
-    public VisitController(OwnerDao ownerDao,
+    public VisitActivity(OwnerDao ownerDao,
                            VisitDao visitDao,
                            VisitService visitService,
                            VetDao vetDao,
@@ -124,14 +124,14 @@ public class VisitController {
                                     String[] itemNotes,
                                     BigDecimal discountAmount) {
         ClinicSession session = clinicSessionHolder.requireStaff();
-        Owner owner = findOwner(ownerId, petId);
-        Pet pet = owner.getPet(petId);
         if (visit == null) {
             visit = new Visit();
         }
 
         ValidationResult result = validator.validate(visit);
         if (result.hasErrors()) {
+            Owner owner = findOwner(ownerId, petId);
+            Pet pet = owner.getPet(petId);
             Appointment appointment = (visit.getAppointmentId() != null)
                     ? appointmentDao.findById(visit.getAppointmentId()) : null;
             translet.setAttribute("errors", result.getErrors());
@@ -193,6 +193,7 @@ public class VisitController {
         translet.setAttribute("detailedVisits", visitDao.findByPetId(pet.getId()));
     }
 
+    @NonNull
     private static List<VisitService.TreatmentItemInput> parseTreatmentItems(Integer[] serviceIds,
                                                                              Integer[] quantities,
                                                                              String[] unitPrices,

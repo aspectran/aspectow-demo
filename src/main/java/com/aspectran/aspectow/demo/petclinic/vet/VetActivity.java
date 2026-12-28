@@ -16,12 +16,8 @@
 package com.aspectran.aspectow.demo.petclinic.vet;
 
 import com.aspectran.aspectow.demo.petclinic.account.ClinicSessionHolder;
-import com.aspectran.aspectow.demo.petclinic.account.ClinicUserDao;
-import com.aspectran.aspectow.demo.petclinic.appointment.AppointmentDao;
 import com.aspectran.aspectow.demo.petclinic.common.validation.DefaultValidator;
 import com.aspectran.aspectow.demo.petclinic.common.validation.ValidationResult;
-import com.aspectran.aspectow.demo.petclinic.owner.VaccinationDao;
-import com.aspectran.aspectow.demo.petclinic.owner.VisitDao;
 import com.aspectran.core.activity.Translet;
 import com.aspectran.core.component.bean.annotation.Autowired;
 import com.aspectran.core.component.bean.annotation.Component;
@@ -45,39 +41,27 @@ import java.util.Map;
  * @author Arjen Poutsma
  */
 @Component
-public class VetController {
+public class VetActivity {
 
     private final VetDao vetDao;
 
+    private final VetService vetService;
+
     private final VetScheduleDao vetScheduleDao;
-
-    private final AppointmentDao appointmentDao;
-
-    private final ClinicUserDao clinicUserDao;
-
-    private final VaccinationDao vaccinationDao;
-
-    private final VisitDao visitDao;
 
     private final ClinicSessionHolder clinicSessionHolder;
 
     private final DefaultValidator validator;
 
     @Autowired
-    public VetController(VetDao vetDao,
+    public VetActivity(VetDao vetDao,
+                         VetService vetService,
                          VetScheduleDao vetScheduleDao,
-                         AppointmentDao appointmentDao,
-                         ClinicUserDao clinicUserDao,
-                         VaccinationDao vaccinationDao,
-                         VisitDao visitDao,
                          ClinicSessionHolder clinicSessionHolder,
                          DefaultValidator validator) {
         this.vetDao = vetDao;
+        this.vetService = vetService;
         this.vetScheduleDao = vetScheduleDao;
-        this.appointmentDao = appointmentDao;
-        this.clinicUserDao = clinicUserDao;
-        this.vaccinationDao = vaccinationDao;
-        this.visitDao = visitDao;
         this.clinicSessionHolder = clinicSessionHolder;
         this.validator = validator;
     }
@@ -176,14 +160,7 @@ public class VetController {
     @RequestToPost("/vets/${vetId}/delete")
     public void deleteVet(@NonNull Translet translet, @NonNull Integer vetId, Integer page, Integer specialtyId) {
         clinicSessionHolder.requireAdmin();
-        Vet existingVet = findVet(vetId);
-        clinicUserDao.unlinkVet(vetId);
-        vaccinationDao.clearVetReference(vetId);
-        visitDao.clearVetReference(vetId);
-        visitDao.clearAppointmentReferenceByVetId(vetId);
-        appointmentDao.deleteByVetId(vetId);
-        vetScheduleDao.deleteByVetId(vetId);
-        vetDao.delete(existingVet);
+        vetService.deleteVet(vetId);
 
         translet.getOutputFlashMap().put("message", "Veterinarian Deleted");
         translet.redirect("/vets.html", redirectParams(page, specialtyId));

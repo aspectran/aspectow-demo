@@ -29,6 +29,7 @@ import com.aspectran.core.component.bean.annotation.RequestToPost;
 import com.aspectran.utils.StringUtils;
 import com.aspectran.web.support.http.HttpStatusSetter;
 import org.jspecify.annotations.NonNull;
+import org.jspecify.annotations.Nullable;
 
 import java.util.Map;
 
@@ -39,7 +40,7 @@ import java.util.Map;
  * <p>Created: 2026-12-28</p>
  */
 @Component
-public class AccountController {
+public class AccountActivity {
 
     private final AccountService accountService;
 
@@ -52,7 +53,7 @@ public class AccountController {
     private final DefaultValidator validator;
 
     @Autowired
-    public AccountController(AccountService accountService,
+    public AccountActivity(AccountService accountService,
                              ClinicUserDao clinicUserDao,
                              OwnerDao ownerDao,
                              ClinicSessionHolder clinicSessionHolder,
@@ -162,7 +163,7 @@ public class AccountController {
     @RequestToPost("/account/profile")
     public void updateProfile(@NonNull Translet translet, @NonNull ProfileForm form) {
         ClinicSession session = clinicSessionHolder.requireAuthenticated();
-        ClinicUser user = clinicUserDao.findById(session.getUserId());
+        ClinicUser user = accountService.getUserById(session.getUserId());
         Class<?> validationGroup = (user.getOwnerId() != null
                 ? ProfileForm.OwnerProfile.class
                 : jakarta.validation.groups.Default.class);
@@ -240,6 +241,7 @@ public class AccountController {
         }
     }
 
+    @Nullable
     private static String sanitizeReferer(String referer) {
         if (!StringUtils.hasText(referer)) {
             return null;

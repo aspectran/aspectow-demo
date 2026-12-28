@@ -16,6 +16,7 @@
 package com.aspectran.aspectow.demo.petclinic.catalog;
 
 import com.aspectran.utils.StringUtils;
+import org.jspecify.annotations.Nullable;
 
 /**
  * Categories for veterinary medical services and fee catalog items.
@@ -58,6 +59,7 @@ public enum MedicalServiceCategory {
      * @param value the raw category string
      * @return the matching {@link MedicalServiceCategory}, or {@code null}
      */
+    @Nullable
     public static MedicalServiceCategory parse(String value) {
         if (!StringUtils.hasText(value)) {
             return null;

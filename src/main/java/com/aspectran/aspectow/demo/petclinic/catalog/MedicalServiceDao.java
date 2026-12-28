@@ -152,6 +152,7 @@ public class MedicalServiceDao {
         entityQuery.remove(entityQuery.contains(service) ? service : entityQuery.merge(service));
     }
 
+    @NonNull
     private BooleanBuilder buildPredicate(QMedicalService service,
                                           MedicalServiceCategory category,
                                           Integer specialtyId,

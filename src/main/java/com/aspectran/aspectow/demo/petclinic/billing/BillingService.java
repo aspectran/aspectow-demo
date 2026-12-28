@@ -21,6 +21,7 @@ import com.aspectran.aspectow.demo.petclinic.owner.Owner;
 import com.aspectran.aspectow.demo.petclinic.owner.Visit;
 import com.aspectran.core.component.bean.annotation.Autowired;
 import com.aspectran.core.component.bean.annotation.Component;
+import com.aspectran.jpa.tx.Transactional;
 import com.aspectran.utils.StringUtils;
 import org.jspecify.annotations.NonNull;
 
@@ -50,6 +51,20 @@ public class BillingService {
         this.paymentDao = paymentDao;
     }
 
+    @Transactional(readOnly = true)
+    @NonNull
+    public Invoice getAuthorizedInvoice(int invoiceId, @NonNull ClinicSession actor) {
+        Invoice invoice = invoiceDao.findById(invoiceId);
+        if (invoice == null) {
+            throw new IllegalArgumentException("Invoice ID not found: " + invoiceId);
+        }
+        if (!actor.isStaff() && !actor.canAccessOwner(invoice.getOwner().getId())) {
+            throw new ClinicAccessDeniedException("You do not have permission to view this invoice.");
+        }
+        return invoice;
+    }
+
+    @Transactional
     public Invoice createInvoiceForVisit(@NonNull Visit visit,
                                          @NonNull Owner owner,
                                          BigDecimal discountAmount,
@@ -79,6 +94,7 @@ public class BillingService {
         return invoice;
     }
 
+    @Transactional
     public Invoice processPayment(int invoiceId, @NonNull PaymentForm form, @NonNull ClinicSession actor) {
         Invoice invoice = invoiceDao.findById(invoiceId);
         if (invoice == null) {
@@ -128,6 +144,7 @@ public class BillingService {
         return invoice;
     }
 
+    @Transactional
     public Invoice cancelInvoice(int invoiceId, String notes, @NonNull ClinicSession actor) {
         if (!actor.isStaff()) {
             throw new ClinicAccessDeniedException("Only clinic staff can cancel an invoice.");
@@ -150,11 +167,13 @@ public class BillingService {
         return invoice;
     }
 
+    @NonNull
     private static String generateInvoiceNo(@NonNull LocalDateTime issuedAt) {
         String suffix = UUID.randomUUID().toString().replace("-", "").substring(0, 6).toUpperCase();
         return "INV-" + issuedAt.toLocalDate().format(DATE_NO_FORMATTER) + "-" + suffix;
     }
 
+    @NonNull
     private static String generatePaymentReferenceNo() {
         String suffix = UUID.randomUUID().toString().replace("-", "").substring(0, 8).toUpperCase();
         return "PAY-" + suffix;

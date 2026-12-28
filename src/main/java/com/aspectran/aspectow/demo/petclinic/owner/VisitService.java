@@ -29,8 +29,10 @@ import com.aspectran.aspectow.demo.petclinic.vet.Vet;
 import com.aspectran.aspectow.demo.petclinic.vet.VetDao;
 import com.aspectran.core.component.bean.annotation.Autowired;
 import com.aspectran.core.component.bean.annotation.Component;
+import com.aspectran.jpa.tx.Transactional;
 import com.aspectran.utils.StringUtils;
 import org.jspecify.annotations.NonNull;
+import org.jspecify.annotations.Nullable;
 
 import java.math.BigDecimal;
 import java.math.RoundingMode;
@@ -79,6 +81,7 @@ public class VisitService {
     public record TreatmentItemInput(Integer serviceId, Integer quantity, BigDecimal unitPrice, String notes) {
     }
 
+    @Transactional
     public VisitRecordResult recordVisit(int ownerId,
                                          int petId,
                                          @NonNull Visit visitForm,
@@ -193,6 +196,7 @@ public class VisitService {
         return new VisitRecordResult(visit, invoice, vaccinationsCreated);
     }
 
+    @Nullable
     private static String trimToNull(String value) {
         return StringUtils.hasText(value) ? value.trim() : null;
     }

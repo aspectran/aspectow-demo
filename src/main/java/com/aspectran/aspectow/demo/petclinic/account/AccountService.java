@@ -19,6 +19,7 @@ import com.aspectran.aspectow.demo.petclinic.owner.Owner;
 import com.aspectran.aspectow.demo.petclinic.owner.OwnerDao;
 import com.aspectran.core.component.bean.annotation.Autowired;
 import com.aspectran.core.component.bean.annotation.Component;
+import com.aspectran.jpa.tx.Transactional;
 import com.aspectran.utils.StringUtils;
 import org.jspecify.annotations.NonNull;
 
@@ -53,6 +54,12 @@ public class AccountService {
         this.passwordEncoder = passwordEncoder;
     }
 
+    @Transactional(readOnly = true)
+    public ClinicUser getUserById(int userId) {
+        return clinicUserDao.findById(userId);
+    }
+
+    @Transactional
     public ClinicUser authenticate(String username, String password) {
         if (!StringUtils.hasText(username) || !StringUtils.hasLength(password)) {
             return null;
@@ -69,6 +76,7 @@ public class AccountService {
         return user;
     }
 
+    @Transactional
     public ClinicUser authenticateDemo(String username) {
         if (!StringUtils.hasText(username)) {
             return null;
@@ -86,10 +94,12 @@ public class AccountService {
         return user;
     }
 
+    @Transactional(readOnly = true)
     public boolean isUsernameAvailable(String username) {
         return !clinicUserDao.existsByUsername(username);
     }
 
+    @Transactional
     public ClinicUser registerOwner(@NonNull RegistrationForm form) {
         Owner owner = new Owner();
         owner.setFirstName(form.getFirstName().trim());
@@ -109,15 +119,11 @@ public class AccountService {
         user.setOwnerId(owner.getId());
         user.setEnabled(true);
         user.setCreatedAt(LocalDateTime.now());
-        try {
-            clinicUserDao.save(user);
-        } catch (RuntimeException e) {
-            ownerDao.delete(owner);
-            throw e;
-        }
+        clinicUserDao.save(user);
         return user;
     }
 
+    @Transactional
     public ClinicUser updateProfile(int userId, @NonNull ProfileForm form) {
         ClinicUser user = clinicUserDao.findById(userId);
         if (user == null) {
@@ -143,6 +149,7 @@ public class AccountService {
         return user;
     }
 
+    @Transactional
     public boolean changePassword(int userId, String currentPassword, String newPassword) {
         ClinicUser user = clinicUserDao.findById(userId);
         if (user == null) {

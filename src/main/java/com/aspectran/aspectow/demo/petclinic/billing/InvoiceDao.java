@@ -260,12 +260,13 @@ public class InvoiceDao {
                 .execute();
     }
 
+    @NonNull
     private BooleanBuilder buildPredicate(QInvoice invoice,
-                                          Integer ownerId,
-                                          InvoiceStatus status,
-                                          LocalDate startDate,
-                                          LocalDate endDate,
-                                          String keyword) {
+                                                   Integer ownerId,
+                                                   InvoiceStatus status,
+                                                   LocalDate startDate,
+                                                   LocalDate endDate,
+                                                   String keyword) {
         BooleanBuilder predicate = new BooleanBuilder();
         if (ownerId != null) {
             predicate.and(invoice.owner.id.eq(ownerId));
@@ -291,7 +292,7 @@ public class InvoiceDao {
         return predicate;
     }
 
-    private List<Invoice> fetchByIds(List<Integer> ids) {
+    private List<Invoice> fetchByIds(@NonNull List<Integer> ids) {
         if (ids.isEmpty()) {
             return Collections.emptyList();
         }

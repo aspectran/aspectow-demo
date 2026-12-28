@@ -16,10 +16,6 @@
 package com.aspectran.aspectow.demo.petclinic.owner;
 
 import com.aspectran.aspectow.demo.petclinic.account.ClinicSessionHolder;
-import com.aspectran.aspectow.demo.petclinic.account.ClinicUserDao;
-import com.aspectran.aspectow.demo.petclinic.appointment.AppointmentDao;
-import com.aspectran.aspectow.demo.petclinic.billing.InvoiceDao;
-import com.aspectran.aspectow.demo.petclinic.billing.PaymentDao;
 import com.aspectran.aspectow.demo.petclinic.common.validation.DefaultValidator;
 import com.aspectran.aspectow.demo.petclinic.common.validation.ValidationResult;
 import com.aspectran.core.activity.Translet;
@@ -44,43 +40,23 @@ import java.util.Map;
  * @author Michael Isvy
  */
 @Component
-public class OwnerController {
+public class OwnerActivity {
 
     private final OwnerDao ownerDao;
 
-    private final VaccinationDao vaccinationDao;
-
-    private final AppointmentDao appointmentDao;
-
-    private final VisitDao visitDao;
-
-    private final InvoiceDao invoiceDao;
-
-    private final PaymentDao paymentDao;
-
-    private final ClinicUserDao clinicUserDao;
+    private final OwnerService ownerService;
 
     private final ClinicSessionHolder clinicSessionHolder;
 
     private final DefaultValidator validator;
 
 	@Autowired
-    public OwnerController(OwnerDao ownerDao,
-                           VaccinationDao vaccinationDao,
-                           AppointmentDao appointmentDao,
-                           VisitDao visitDao,
-                           InvoiceDao invoiceDao,
-                           PaymentDao paymentDao,
-                           ClinicUserDao clinicUserDao,
+    public OwnerActivity(OwnerDao ownerDao,
+                           OwnerService ownerService,
                            ClinicSessionHolder clinicSessionHolder,
                            DefaultValidator validator) {
         this.ownerDao = ownerDao;
-        this.vaccinationDao = vaccinationDao;
-        this.appointmentDao = appointmentDao;
-        this.visitDao = visitDao;
-        this.invoiceDao = invoiceDao;
-        this.paymentDao = paymentDao;
-        this.clinicUserDao = clinicUserDao;
+        this.ownerService = ownerService;
         this.clinicSessionHolder = clinicSessionHolder;
         this.validator = validator;
 	}
@@ -186,19 +162,7 @@ public class OwnerController {
     @RequestToPost("/owners/${ownerId}/delete")
     public void deleteOwner(@NonNull Translet translet, @NonNull Integer ownerId, Integer page) {
         clinicSessionHolder.requireAdmin();
-        Owner owner = ownerDao.findById(ownerId);
-        if (owner != null) {
-            clinicUserDao.unlinkOwner(ownerId);
-            List<Integer> petIds = owner.getPets().stream().map(Pet::getId).toList();
-            List<Integer> visitIds = visitDao.findIdsByPetIds(petIds);
-            List<Integer> invoiceIds = invoiceDao.findIdsByOwnerId(ownerId);
-            paymentDao.deleteByInvoiceIds(invoiceIds);
-            invoiceDao.deleteByIds(invoiceIds);
-            visitDao.deleteItemsByVisitIds(visitIds);
-            visitDao.clearAppointmentReferenceByOwnerId(ownerId);
-            appointmentDao.deleteByOwnerId(ownerId);
-            vaccinationDao.deleteByPetIds(petIds);
-            ownerDao.delete(owner);
+        if (ownerService.deleteOwner(ownerId)) {
             translet.getOutputFlashMap().put("message", "Owner Deleted");
         }
         translet.redirect("/owners",

@@ -15,14 +15,14 @@
  */
 package com.aspectran.aspectow.demo.petclinic;
 
-import com.aspectran.aspectow.demo.petclinic.account.AccountController;
+import com.aspectran.aspectow.demo.petclinic.account.AccountActivity;
 import com.aspectran.aspectow.demo.petclinic.account.ClinicAccessDeniedException;
 import com.aspectran.aspectow.demo.petclinic.account.ClinicSession;
 import com.aspectran.aspectow.demo.petclinic.account.ClinicSessionHolder;
 import com.aspectran.aspectow.demo.petclinic.appointment.Appointment;
 import com.aspectran.aspectow.demo.petclinic.appointment.AppointmentDao;
 import com.aspectran.aspectow.demo.petclinic.appointment.AppointmentStatus;
-import com.aspectran.aspectow.demo.petclinic.billing.BillingController;
+import com.aspectran.aspectow.demo.petclinic.billing.BillingActivity;
 import com.aspectran.aspectow.demo.petclinic.billing.BillingService;
 import com.aspectran.aspectow.demo.petclinic.billing.Invoice;
 import com.aspectran.aspectow.demo.petclinic.billing.InvoiceDao;
@@ -37,7 +37,7 @@ import com.aspectran.aspectow.demo.petclinic.owner.Pet;
 import com.aspectran.aspectow.demo.petclinic.owner.Vaccination;
 import com.aspectran.aspectow.demo.petclinic.owner.VaccinationDao;
 import com.aspectran.aspectow.demo.petclinic.owner.Visit;
-import com.aspectran.aspectow.demo.petclinic.owner.VisitController;
+import com.aspectran.aspectow.demo.petclinic.owner.VisitActivity;
 import com.aspectran.aspectow.demo.petclinic.owner.VisitDao;
 import com.aspectran.aspectow.demo.petclinic.owner.VisitService;
 import com.aspectran.aspectow.demo.petclinic.owner.VisitType;
@@ -178,10 +178,10 @@ class PetclinicPhase4Test {
     }
 
     private ClinicSession loginAs(String username, TestSessionAdapter sessionAdapter) throws Exception {
-        AccountController accountController = context.getBeanRegistry().getBean(AccountController.class);
+        AccountActivity accountActivity = context.getBeanRegistry().getBean(AccountActivity.class);
         InstantActivity loginActivity = prepareTestActivity("/account/demo-login", sessionAdapter);
         loginActivity.perform(() -> {
-            accountController.demoLogin(loginActivity.getTranslet(), username, null);
+            accountActivity.demoLogin(loginActivity.getTranslet(), username, null);
             return null;
         });
         return sessionAdapter.getAttribute(ClinicSessionHolder.CLINIC_SESSION_KEY);
@@ -274,7 +274,7 @@ class PetclinicPhase4Test {
     @Test
     void testBillingPaymentsCardValidationAndCancellation() throws Exception {
         BillingService billingService = context.getBeanRegistry().getBean(BillingService.class);
-        BillingController billingController = context.getBeanRegistry().getBean(BillingController.class);
+        BillingActivity billingActivity = context.getBeanRegistry().getBean(BillingActivity.class);
         InvoiceDao invoiceDao = context.getBeanRegistry().getBean(InvoiceDao.class);
 
         TestSessionAdapter georgeAdapter = new TestSessionAdapter();
@@ -335,7 +335,7 @@ class PetclinicPhase4Test {
         InstantActivity invalidPayActivity = prepareTestActivity(
                 "/billing/invoices/" + inv.getId() + "/pay", georgeAdapter);
         invalidPayActivity.perform(() -> {
-            billingController.processPayment(invalidPayActivity.getTranslet(), inv.getId(), invalidCard);
+            billingActivity.processPayment(invalidPayActivity.getTranslet(), inv.getId(), invalidCard);
             Map<String, String> errors = invalidPayActivity.getTranslet().getAttribute("errors");
             assertNotNull(errors);
             assertTrue(errors.containsKey("cardNumber"));
@@ -354,7 +354,7 @@ class PetclinicPhase4Test {
         InstantActivity validPayActivity = prepareTestActivity(
                 "/billing/invoices/" + inv.getId() + "/pay", georgeAdapter);
         validPayActivity.perform(() -> {
-            billingController.processPayment(validPayActivity.getTranslet(), inv.getId(), validCard);
+            billingActivity.processPayment(validPayActivity.getTranslet(), inv.getId(), validCard);
             return null;
         });
 
@@ -374,9 +374,9 @@ class PetclinicPhase4Test {
     }
 
     @Test
-    void testBillingAndVisitControllers() throws Exception {
-        BillingController billingController = context.getBeanRegistry().getBean(BillingController.class);
-        VisitController visitController = context.getBeanRegistry().getBean(VisitController.class);
+    void testBillingAndVisitActivities() throws Exception {
+        BillingActivity billingActivity = context.getBeanRegistry().getBean(BillingActivity.class);
+        VisitActivity visitActivity = context.getBeanRegistry().getBean(VisitActivity.class);
         OwnerDao ownerDao = context.getBeanRegistry().getBean(OwnerDao.class);
         VisitDao visitDao = context.getBeanRegistry().getBean(VisitDao.class);
 
@@ -389,7 +389,7 @@ class PetclinicPhase4Test {
         // Jean lists only her own invoices
         InstantActivity jeanListActivity = prepareTestActivity("/billing/invoices", jeanAdapter);
         jeanListActivity.perform(() -> {
-            billingController.listInvoices(jeanListActivity.getTranslet(), null, null, null, null);
+            billingActivity.listInvoices(jeanListActivity.getTranslet(), null, null, null, null);
             List<Invoice> list = jeanListActivity.getTranslet().getAttribute("invoices");
             assertNotNull(list);
             assertEquals(3, list.size());
@@ -400,7 +400,7 @@ class PetclinicPhase4Test {
         // Admin sees hospital-wide invoices & KPI counts
         InstantActivity adminListActivity = prepareTestActivity("/billing/invoices", adminAdapter);
         adminListActivity.perform(() -> {
-            billingController.listInvoices(adminListActivity.getTranslet(), null, null, null, null);
+            billingActivity.listInvoices(adminListActivity.getTranslet(), null, null, null, null);
             List<Invoice> list = adminListActivity.getTranslet().getAttribute("invoices");
             assertNotNull(list);
             assertTrue(list.size() >= 5);
@@ -417,7 +417,7 @@ class PetclinicPhase4Test {
                 "/owners/" + jean.getId() + "/pets/" + samantha.getId() + "/visits/" + samVisit.getId(),
                 jeanAdapter);
         visitDetailActivity.perform(() -> {
-            visitController.showVisit(
+            visitActivity.showVisit(
                     visitDetailActivity.getTranslet(), jean.getId(), samantha.getId(), samVisit.getId());
             Visit loaded = visitDetailActivity.getTranslet().getAttribute("visit");
             assertNotNull(loaded);

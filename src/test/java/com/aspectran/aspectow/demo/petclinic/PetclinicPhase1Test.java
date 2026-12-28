@@ -16,16 +16,16 @@
 package com.aspectran.aspectow.demo.petclinic;
 
 import com.aspectran.aspectow.demo.petclinic.catalog.MedicalService;
+import com.aspectran.aspectow.demo.petclinic.catalog.MedicalServiceActivity;
 import com.aspectran.aspectow.demo.petclinic.catalog.MedicalServiceCategory;
-import com.aspectran.aspectow.demo.petclinic.catalog.MedicalServiceController;
 import com.aspectran.aspectow.demo.petclinic.catalog.MedicalServiceDao;
 import com.aspectran.aspectow.demo.petclinic.owner.Owner;
-import com.aspectran.aspectow.demo.petclinic.owner.OwnerController;
+import com.aspectran.aspectow.demo.petclinic.owner.OwnerActivity;
 import com.aspectran.aspectow.demo.petclinic.owner.OwnerDao;
 import com.aspectran.aspectow.demo.petclinic.owner.Pet;
 import com.aspectran.aspectow.demo.petclinic.vet.Specialty;
 import com.aspectran.aspectow.demo.petclinic.vet.Vet;
-import com.aspectran.aspectow.demo.petclinic.vet.VetController;
+import com.aspectran.aspectow.demo.petclinic.vet.VetActivity;
 import com.aspectran.aspectow.demo.petclinic.vet.VetDao;
 import com.aspectran.aspectow.demo.petclinic.vet.VetSchedule;
 import com.aspectran.aspectow.demo.petclinic.vet.VetScheduleDao;
@@ -276,14 +276,14 @@ class PetclinicPhase1Test {
     }
 
     @Test
-    void testControllersPopulateExpectedAttributes() throws Exception {
-        MedicalServiceController serviceController = context.getBeanRegistry().getBean(MedicalServiceController.class);
-        VetController vetController = context.getBeanRegistry().getBean(VetController.class);
-        OwnerController ownerController = context.getBeanRegistry().getBean(OwnerController.class);
+    void testActivitiesPopulateExpectedAttributes() throws Exception {
+        MedicalServiceActivity serviceActivityBean = context.getBeanRegistry().getBean(MedicalServiceActivity.class);
+        VetActivity vetActivityBean = context.getBeanRegistry().getBean(VetActivity.class);
+        OwnerActivity ownerActivityBean = context.getBeanRegistry().getBean(OwnerActivity.class);
 
         InstantActivity serviceActivity = prepareTestActivity("/services");
         serviceActivity.perform(() -> {
-            serviceController.serviceList(serviceActivity.getTranslet(), "VACCINATION", null, null);
+            serviceActivityBean.serviceList(serviceActivity.getTranslet(), "VACCINATION", null, null);
             List<MedicalService> services = serviceActivity.getTranslet().getAttribute("listServices");
             assertNotNull(services);
             assertEquals(4, services.size());
@@ -294,7 +294,7 @@ class PetclinicPhase1Test {
 
         InstantActivity vetActivity = prepareTestActivity("/vets.html");
         vetActivity.perform(() -> {
-            vetController.vetList(vetActivity.getTranslet(), null);
+            vetActivityBean.vetList(vetActivity.getTranslet(), null);
             Map<Integer, List<VetSchedule>> vetSchedulesMap =
                     vetActivity.getTranslet().getAttribute("vetSchedulesMap");
             assertNotNull(vetSchedulesMap);
@@ -304,7 +304,7 @@ class PetclinicPhase1Test {
 
         InstantActivity ownerActivity = prepareTestActivity("/owners");
         List<Owner> owners = ownerActivity.perform(() -> {
-            ownerController.processFindForm(ownerActivity.getTranslet(), "");
+            ownerActivityBean.processFindForm(ownerActivity.getTranslet(), "");
             List<Owner> list = ownerActivity.getTranslet().getAttribute("listOwners");
             assertNotNull(list);
             assertEquals(5, list.size());
@@ -314,7 +314,7 @@ class PetclinicPhase1Test {
         Owner firstOwner = owners.getFirst();
         InstantActivity detailActivity = prepareTestActivity("/owners/" + firstOwner.getId());
         detailActivity.perform(() -> {
-            ownerController.showOwner(detailActivity.getTranslet(), firstOwner.getId());
+            ownerActivityBean.showOwner(detailActivity.getTranslet(), firstOwner.getId());
             Owner loadedOwner = detailActivity.getTranslet().getAttribute("owner");
             assertNotNull(loadedOwner);
             assertEquals(firstOwner.getId(), loadedOwner.getId());

@@ -15,7 +15,7 @@
  */
 package com.aspectran.aspectow.demo.petclinic;
 
-import com.aspectran.aspectow.demo.petclinic.account.AccountController;
+import com.aspectran.aspectow.demo.petclinic.account.AccountActivity;
 import com.aspectran.aspectow.demo.petclinic.account.AccountService;
 import com.aspectran.aspectow.demo.petclinic.account.ClinicAccessDeniedException;
 import com.aspectran.aspectow.demo.petclinic.account.ClinicAuthRequiredException;
@@ -30,15 +30,15 @@ import com.aspectran.aspectow.demo.petclinic.account.RegistrationForm;
 import com.aspectran.aspectow.demo.petclinic.catalog.MedicalService;
 import com.aspectran.aspectow.demo.petclinic.catalog.MedicalServiceDao;
 import com.aspectran.aspectow.demo.petclinic.owner.Owner;
-import com.aspectran.aspectow.demo.petclinic.owner.OwnerController;
+import com.aspectran.aspectow.demo.petclinic.owner.OwnerActivity;
 import com.aspectran.aspectow.demo.petclinic.owner.OwnerDao;
 import com.aspectran.aspectow.demo.petclinic.owner.Pet;
-import com.aspectran.aspectow.demo.petclinic.owner.PetController;
+import com.aspectran.aspectow.demo.petclinic.owner.PetActivity;
 import com.aspectran.aspectow.demo.petclinic.owner.PetGender;
 import com.aspectran.aspectow.demo.petclinic.owner.Vaccination;
-import com.aspectran.aspectow.demo.petclinic.owner.VaccinationController;
+import com.aspectran.aspectow.demo.petclinic.owner.VaccinationActivity;
 import com.aspectran.aspectow.demo.petclinic.owner.VaccinationDao;
-import com.aspectran.aspectow.demo.petclinic.vet.VetController;
+import com.aspectran.aspectow.demo.petclinic.vet.VetActivity;
 import com.aspectran.core.activity.InstantAction;
 import com.aspectran.core.activity.InstantActivity;
 import com.aspectran.core.activity.request.ParameterMap;
@@ -263,14 +263,18 @@ class PetclinicPhase2Test {
 
     @Test
     void testSessionHolderAndRoleBasedAccessControl() throws Exception {
-        AccountController accountController = context.getBeanRegistry().getBean(AccountController.class);
-        OwnerController ownerController = context.getBeanRegistry().getBean(OwnerController.class);
-        VetController vetController = context.getBeanRegistry().getBean(VetController.class);
-        PetController petController = context.getBeanRegistry().getBean(PetController.class);
+        AccountActivity accountActivity = context.getBeanRegistry().getBean(AccountActivity.class);
+        OwnerActivity ownerActivity = context.getBeanRegistry().getBean(OwnerActivity.class);
+        VetActivity vetActivity = context.getBeanRegistry().getBean(VetActivity.class);
+        PetActivity petActivity = context.getBeanRegistry().getBean(PetActivity.class);
         ClinicSessionHolder sessionHolder = context.getBeanRegistry().getBean(ClinicSessionHolder.class);
         OwnerDao ownerDao = context.getBeanRegistry().getBean(OwnerDao.class);
 
         TestSessionAdapter sessionAdapter = new TestSessionAdapter();
+
+        // Calling sessionHolder outside an active Activity returns null / false safely
+        assertNull(sessionHolder.get(false));
+        assertFalse(sessionHolder.isAuthenticated());
 
         // Anonymous request does not create session or pass auth checks
         InstantActivity anonActivity = prepareTestActivity("/owners/new", sessionAdapter);
@@ -285,7 +289,7 @@ class PetclinicPhase2Test {
         InstantActivity loginActivity = prepareTestActivity("/account/demo-login", sessionAdapter);
         String originalSessionId = sessionAdapter.getId();
         loginActivity.perform(() -> {
-            accountController.demoLogin(loginActivity.getTranslet(), "george", null);
+            accountActivity.demoLogin(loginActivity.getTranslet(), "george", null);
             return null;
         });
         assertNotEquals(originalSessionId, sessionAdapter.getId());
@@ -299,14 +303,14 @@ class PetclinicPhase2Test {
         InstantActivity vetNewActivity = prepareTestActivity("/vets/new", sessionAdapter);
         vetNewActivity.perform(() -> {
             assertThrows(ClinicAccessDeniedException.class,
-                    () -> vetController.initCreationForm(vetNewActivity.getTranslet()));
+                    () -> vetActivity.initCreationForm(vetNewActivity.getTranslet()));
             return null;
         });
 
         InstantActivity ownerNewActivity = prepareTestActivity("/owners/new", sessionAdapter);
         ownerNewActivity.perform(() -> {
             assertThrows(ClinicAccessDeniedException.class,
-                    () -> ownerController.initCreationForm(ownerNewActivity.getTranslet()));
+                    () -> ownerActivity.initCreationForm(ownerNewActivity.getTranslet()));
             return null;
         });
 
@@ -317,7 +321,7 @@ class PetclinicPhase2Test {
                 "/owners/" + jean.getId() + "/pets/" + samantha.getId() + "/edit", sessionAdapter);
         otherPetActivity.perform(() -> {
             assertThrows(ClinicAccessDeniedException.class,
-                    () -> petController.initUpdateForm(otherPetActivity.getTranslet(), jean.getId(), samantha.getId()));
+                    () -> petActivity.initUpdateForm(otherPetActivity.getTranslet(), jean.getId(), samantha.getId()));
             return null;
         });
 
@@ -327,7 +331,7 @@ class PetclinicPhase2Test {
         InstantActivity ownPetActivity = prepareTestActivity(
                 "/owners/" + georgeOwner.getId() + "/pets/" + leo.getId() + "/edit", sessionAdapter);
         ownPetActivity.perform(() -> {
-            petController.initUpdateForm(ownPetActivity.getTranslet(), georgeOwner.getId(), leo.getId());
+            petActivity.initUpdateForm(ownPetActivity.getTranslet(), georgeOwner.getId(), leo.getId());
             Pet loaded = ownPetActivity.getTranslet().getAttribute("pet");
             assertEquals("Leo", loaded.getName());
             assertEquals(PetGender.MALE, loaded.getGender());
@@ -341,9 +345,9 @@ class PetclinicPhase2Test {
         OwnerDao ownerDao = context.getBeanRegistry().getBean(OwnerDao.class);
         VaccinationDao vaccinationDao = context.getBeanRegistry().getBean(VaccinationDao.class);
         MedicalServiceDao serviceDao = context.getBeanRegistry().getBean(MedicalServiceDao.class);
-        AccountController accountController = context.getBeanRegistry().getBean(AccountController.class);
-        PetController petController = context.getBeanRegistry().getBean(PetController.class);
-        VaccinationController vaccinationController = context.getBeanRegistry().getBean(VaccinationController.class);
+        AccountActivity accountActivity = context.getBeanRegistry().getBean(AccountActivity.class);
+        PetActivity petActivity = context.getBeanRegistry().getBean(PetActivity.class);
+        VaccinationActivity vaccinationActivity = context.getBeanRegistry().getBean(VaccinationActivity.class);
 
         Owner george = inActivity(() -> ownerDao.findByLastName("Franklin", PageQuery.of(1, 5))).getFirst();
         Owner loadedGeorge = inActivity(() -> ownerDao.findById(george.getId()));
@@ -367,7 +371,7 @@ class PetclinicPhase2Test {
         TestSessionAdapter vetSession = new TestSessionAdapter();
         InstantActivity loginActivity = prepareTestActivity("/account/demo-login", vetSession);
         loginActivity.perform(() -> {
-            accountController.demoLogin(loginActivity.getTranslet(), "helen", null);
+            accountActivity.demoLogin(loginActivity.getTranslet(), "helen", null);
             return null;
         });
 
@@ -381,7 +385,7 @@ class PetclinicPhase2Test {
         InstantActivity vacCreateActivity = prepareTestActivity(
                 "/owners/" + george.getId() + "/pets/" + leo.getId() + "/vaccinations/new", vetSession);
         vacCreateActivity.perform(() -> {
-            vaccinationController.processCreationForm(
+            vaccinationActivity.processCreationForm(
                     vacCreateActivity.getTranslet(), george.getId(), leo.getId(), newVac);
             return null;
         });
@@ -389,11 +393,11 @@ class PetclinicPhase2Test {
         assertEquals("Rabies Vaccination", newVac.getVaccineName());
         assertEquals(LocalDate.of(2026, 12, 1).plusDays(365), newVac.getNextDueDate());
 
-        // PetController.showPet populates pet chart attributes
+        // PetActivity.showPet populates pet chart attributes
         InstantActivity petDetailActivity = prepareTestActivity(
                 "/owners/" + george.getId() + "/pets/" + leo.getId(), vetSession);
         petDetailActivity.perform(() -> {
-            petController.showPet(petDetailActivity.getTranslet(), george.getId(), leo.getId());
+            petActivity.showPet(petDetailActivity.getTranslet(), george.getId(), leo.getId());
             List<Vaccination> vacs = petDetailActivity.getTranslet().getAttribute("vaccinations");
             assertEquals(3, vacs.size());
             return null;
@@ -404,7 +408,7 @@ class PetclinicPhase2Test {
                 "/owners/" + george.getId() + "/pets/" + leo.getId() + "/vaccinations/" + newVac.getId() + "/delete",
                 vetSession);
         vacDeleteActivity.perform(() -> {
-            vaccinationController.deleteVaccination(
+            vaccinationActivity.deleteVaccination(
                     vacDeleteActivity.getTranslet(), george.getId(), leo.getId(), newVac.getId());
             return null;
         });

@@ -15,25 +15,29 @@
  */
 package com.aspectran.aspectow.demo.petclinic;
 
-import com.aspectran.aspectow.demo.petclinic.account.AccountController;
+import com.aspectran.aspectow.demo.petclinic.account.AccountActivity;
+import com.aspectran.aspectow.demo.petclinic.account.AccountService;
 import com.aspectran.aspectow.demo.petclinic.account.ClinicAccessDeniedException;
-import com.aspectran.aspectow.demo.petclinic.account.ClinicSessionHolder;
+import com.aspectran.aspectow.demo.petclinic.account.RegistrationForm;
 import com.aspectran.aspectow.demo.petclinic.appointment.Appointment;
+import com.aspectran.aspectow.demo.petclinic.appointment.AppointmentService;
 import com.aspectran.aspectow.demo.petclinic.billing.Invoice;
 import com.aspectran.aspectow.demo.petclinic.catalog.MedicalService;
 import com.aspectran.aspectow.demo.petclinic.catalog.MedicalServiceDao;
 import com.aspectran.aspectow.demo.petclinic.owner.Owner;
 import com.aspectran.aspectow.demo.petclinic.owner.OwnerDao;
+import com.aspectran.aspectow.demo.petclinic.owner.OwnerService;
 import com.aspectran.aspectow.demo.petclinic.owner.Pet;
 import com.aspectran.aspectow.demo.petclinic.owner.PetType;
 import com.aspectran.aspectow.demo.petclinic.owner.Vaccination;
-import com.aspectran.aspectow.demo.petclinic.system.AdminCodeController;
-import com.aspectran.aspectow.demo.petclinic.system.WelcomeController;
+import com.aspectran.aspectow.demo.petclinic.system.AdminCodeActivity;
+import com.aspectran.aspectow.demo.petclinic.system.WelcomeActivity;
 import com.aspectran.aspectow.demo.petclinic.vet.Specialty;
 import com.aspectran.aspectow.demo.petclinic.vet.Vet;
 import com.aspectran.aspectow.demo.petclinic.vet.VetDao;
 import com.aspectran.aspectow.demo.petclinic.vet.VetSchedule;
 import com.aspectran.aspectow.demo.petclinic.vet.VetScheduleDao;
+import com.aspectran.aspectow.demo.petclinic.vet.VetService;
 import com.aspectran.core.activity.InstantAction;
 import com.aspectran.core.activity.InstantActivity;
 import com.aspectran.core.activity.request.ParameterMap;
@@ -45,6 +49,7 @@ import com.aspectran.core.context.config.AspectranConfig;
 import com.aspectran.core.context.rule.ResponseRule;
 import com.aspectran.core.context.rule.TransletRule;
 import com.aspectran.jpa.repository.PageQuery;
+import com.aspectran.jpa.tx.JpaTransactionalInterceptor;
 import com.aspectran.utils.ResourceUtils;
 import org.junit.jupiter.api.AfterAll;
 import org.junit.jupiter.api.BeforeAll;
@@ -172,23 +177,23 @@ class PetclinicPhase5Test {
     }
 
     private void loginAs(String username, TestSessionAdapter sessionAdapter) throws Exception {
-        AccountController accountController = context.getBeanRegistry().getBean(AccountController.class);
+        AccountActivity accountActivity = context.getBeanRegistry().getBean(AccountActivity.class);
         InstantActivity loginActivity = prepareTestActivity("/account/demo-login", sessionAdapter);
         loginActivity.perform(() -> {
-            accountController.demoLogin(loginActivity.getTranslet(), username, null);
+            accountActivity.demoLogin(loginActivity.getTranslet(), username, null);
             return null;
         });
     }
 
     @Test
     void testRoleBasedWelcomeDashboardWidgets() throws Exception {
-        WelcomeController welcomeController = context.getBeanRegistry().getBean(WelcomeController.class);
+        WelcomeActivity welcomeActivity = context.getBeanRegistry().getBean(WelcomeActivity.class);
 
         // Anonymous request shows KPIs without creating HTTP session
         TestSessionAdapter anonSession = new TestSessionAdapter();
         InstantActivity anonActivity = prepareTestActivity("/", anonSession);
         anonActivity.perform(() -> {
-            welcomeController.welcome(anonActivity.getTranslet());
+            welcomeActivity.welcome(anonActivity.getTranslet());
             assertEquals(10L, anonActivity.getTranslet().<Long>getAttribute("ownerCount"));
             assertEquals(13L, anonActivity.getTranslet().<Long>getAttribute("petCount"));
             assertEquals(6L, anonActivity.getTranslet().<Long>getAttribute("vetCount"));
@@ -205,7 +210,7 @@ class PetclinicPhase5Test {
         loginAs("george", georgeSession);
         InstantActivity ownerActivity = prepareTestActivity("/", georgeSession);
         ownerActivity.perform(() -> {
-            welcomeController.welcome(ownerActivity.getTranslet());
+            welcomeActivity.welcome(ownerActivity.getTranslet());
             Owner myOwner = ownerActivity.getTranslet().getAttribute("myOwner");
             assertNotNull(myOwner);
             assertEquals("George", myOwner.getFirstName());
@@ -225,7 +230,7 @@ class PetclinicPhase5Test {
         loginAs("admin", adminSession);
         InstantActivity staffActivity = prepareTestActivity("/", adminSession);
         staffActivity.perform(() -> {
-            welcomeController.welcome(staffActivity.getTranslet());
+            welcomeActivity.welcome(staffActivity.getTranslet());
             long todayTotal = staffActivity.getTranslet().<Long>getAttribute("todayTotal");
             long todayRequested = staffActivity.getTranslet().<Long>getAttribute("todayRequested");
             long todayConfirmed = staffActivity.getTranslet().<Long>getAttribute("todayConfirmed");
@@ -244,7 +249,7 @@ class PetclinicPhase5Test {
 
     @Test
     void testAdminMasterCodesAndScheduleManagement() throws Exception {
-        AdminCodeController adminController = context.getBeanRegistry().getBean(AdminCodeController.class);
+        AdminCodeActivity adminActivity = context.getBeanRegistry().getBean(AdminCodeActivity.class);
         OwnerDao ownerDao = context.getBeanRegistry().getBean(OwnerDao.class);
         VetDao vetDao = context.getBeanRegistry().getBean(VetDao.class);
         MedicalServiceDao serviceDao = context.getBeanRegistry().getBean(MedicalServiceDao.class);
@@ -256,7 +261,7 @@ class PetclinicPhase5Test {
         InstantActivity deniedActivity = prepareTestActivity("/admin/codes", helenSession);
         deniedActivity.perform(() -> {
             assertThrows(ClinicAccessDeniedException.class,
-                    () -> adminController.showCodes(deniedActivity.getTranslet(), "services"));
+                    () -> adminActivity.showCodes(deniedActivity.getTranslet(), "services"));
             return null;
         });
 
@@ -266,7 +271,7 @@ class PetclinicPhase5Test {
         // Create and delete unused PetType
         InstantActivity addTypeActivity = prepareTestActivity("/admin/codes/pet-types", adminSession);
         addTypeActivity.perform(() -> {
-            adminController.savePetType(addTypeActivity.getTranslet(), null, "rabbit");
+            adminActivity.savePetType(addTypeActivity.getTranslet(), null, "rabbit");
             return null;
         });
         PetType rabbit = inActivity(ownerDao::findPetTypes).stream()
@@ -276,7 +281,7 @@ class PetclinicPhase5Test {
 
         InstantActivity delTypeActivity = prepareTestActivity("/admin/codes/pet-types/" + rabbit.getId() + "/delete", adminSession);
         delTypeActivity.perform(() -> {
-            adminController.deletePetType(delTypeActivity.getTranslet(), rabbit.getId());
+            adminActivity.deletePetType(delTypeActivity.getTranslet(), rabbit.getId());
             return null;
         });
         assertFalse(inActivity(ownerDao::findPetTypes).stream().anyMatch(t -> "rabbit".equals(t.getName())));
@@ -288,7 +293,7 @@ class PetclinicPhase5Test {
                 .orElseThrow();
         InstantActivity delCatActivity = prepareTestActivity("/admin/codes/pet-types/" + cat.getId() + "/delete", adminSession);
         delCatActivity.perform(() -> {
-            adminController.deletePetType(delCatActivity.getTranslet(), cat.getId());
+            adminActivity.deletePetType(delCatActivity.getTranslet(), cat.getId());
             assertNotNull(delCatActivity.getTranslet().getOutputFlashMap().get("error"));
             return null;
         });
@@ -297,7 +302,7 @@ class PetclinicPhase5Test {
         // Create & delete unused Specialty
         InstantActivity addSpecActivity = prepareTestActivity("/admin/codes/specialties", adminSession);
         addSpecActivity.perform(() -> {
-            adminController.saveSpecialty(addSpecActivity.getTranslet(), null, "cardiology");
+            adminActivity.saveSpecialty(addSpecActivity.getTranslet(), null, "cardiology");
             return null;
         });
         Specialty cardio = inActivity(vetDao::findSpecialties).stream()
@@ -307,7 +312,7 @@ class PetclinicPhase5Test {
 
         InstantActivity delSpecActivity = prepareTestActivity("/admin/codes/specialties/" + cardio.getId() + "/delete", adminSession);
         delSpecActivity.perform(() -> {
-            adminController.deleteSpecialty(delSpecActivity.getTranslet(), cardio.getId());
+            adminActivity.deleteSpecialty(delSpecActivity.getTranslet(), cardio.getId());
             return null;
         });
         assertFalse(inActivity(vetDao::findSpecialties).stream().anyMatch(s -> "cardiology".equals(s.getName())));
@@ -315,7 +320,7 @@ class PetclinicPhase5Test {
         // Create & toggle MedicalService
         InstantActivity addSvcActivity = prepareTestActivity("/admin/codes/services", adminSession);
         addSvcActivity.perform(() -> {
-            adminController.saveMedicalService(addSvcActivity.getTranslet(),
+            adminActivity.saveMedicalService(addSvcActivity.getTranslet(),
                     null, "DIAG-ECHO", "Echocardiogram", "DIAGNOSTIC", null,
                     new BigDecimal("195.00"), 45, null, "Cardiac ultrasound imaging", true);
             return null;
@@ -326,7 +331,7 @@ class PetclinicPhase5Test {
 
         InstantActivity toggleSvcActivity = prepareTestActivity("/admin/codes/services/" + echo.getId() + "/toggle", adminSession);
         toggleSvcActivity.perform(() -> {
-            adminController.toggleMedicalService(toggleSvcActivity.getTranslet(), echo.getId());
+            adminActivity.toggleMedicalService(toggleSvcActivity.getTranslet(), echo.getId());
             return null;
         });
         assertFalse(inActivity(() -> serviceDao.findByCode("DIAG-ECHO")).isActive());
@@ -338,7 +343,7 @@ class PetclinicPhase5Test {
                 .orElseThrow();
         InstantActivity upsertSchedActivity = prepareTestActivity("/admin/codes/schedules", adminSession);
         upsertSchedActivity.perform(() -> {
-            adminController.saveVetSchedule(upsertSchedActivity.getTranslet(),
+            adminActivity.saveVetSchedule(upsertSchedActivity.getTranslet(),
                     helen.getId(), 7, "10:00", "14:00", null, null, 30, true);
             return null;
         });
@@ -348,7 +353,7 @@ class PetclinicPhase5Test {
 
         InstantActivity toggleSchedActivity = prepareTestActivity("/admin/codes/schedules/" + sunday.getId() + "/toggle", adminSession);
         toggleSchedActivity.perform(() -> {
-            adminController.toggleVetSchedule(toggleSchedActivity.getTranslet(), sunday.getId());
+            adminActivity.toggleVetSchedule(toggleSchedActivity.getTranslet(), sunday.getId());
             return null;
         });
         assertFalse(inActivity(() -> scheduleDao.findByVetIdAndDayOfWeek(helen.getId(), 7)).isAvailable());
@@ -376,6 +381,65 @@ class PetclinicPhase5Test {
             assertFalse(ko.isBlank());
             assertNotEquals(en, ko, "Expected localized KO translation distinct from EN for: " + key);
         }
+    }
+
+    @Test
+    void testServiceTransactionalBoundariesAndRollback() throws Exception {
+        assertTrue(context.getBeanMethodInterceptors().stream()
+                .anyMatch(JpaTransactionalInterceptor.class::isInstance));
+
+        AccountService accountService = context.getBeanRegistry().getBean(AccountService.class);
+        AppointmentService appointmentService = context.getBeanRegistry().getBean(AppointmentService.class);
+        OwnerService ownerService = context.getBeanRegistry().getBean(OwnerService.class);
+        VetService vetService = context.getBeanRegistry().getBean(VetService.class);
+        OwnerDao ownerDao = context.getBeanRegistry().getBean(OwnerDao.class);
+        VetDao vetDao = context.getBeanRegistry().getBean(VetDao.class);
+
+        // Execute @Transactional(readOnly = true) directly without an outer Activity
+        assertFalse(accountService.isUsernameAvailable("george"));
+        assertTrue(appointmentService.getAvailableSlots(1, java.time.LocalDate.now().plusDays(1)) != null);
+
+        // Failed registration on duplicate username must roll back the newly inserted Owner atomically
+        long ownerCountBefore = inActivity(ownerDao::count);
+        RegistrationForm dupReg = new RegistrationForm();
+        dupReg.setUsername("george");
+        dupReg.setPassword("pass1234");
+        dupReg.setRepeatedPassword("pass1234");
+        dupReg.setEmail("dup@example.com");
+        dupReg.setFirstName("Dup");
+        dupReg.setLastName("User");
+        dupReg.setAddress("1 Main St");
+        dupReg.setCity("Madison");
+        dupReg.setTelephone("6085550000");
+
+        assertThrows(RuntimeException.class, () -> accountService.registerOwner(dupReg));
+        assertEquals(ownerCountBefore, inActivity(ownerDao::count));
+
+        // Verify OwnerService.deleteOwner and VetService.deleteVet work inside standalone @Transactional
+        RegistrationForm tempReg = new RegistrationForm();
+        tempReg.setUsername("temp_tx_owner");
+        tempReg.setPassword("pass1234");
+        tempReg.setRepeatedPassword("pass1234");
+        tempReg.setEmail("temptx@example.com");
+        tempReg.setFirstName("Temp");
+        tempReg.setLastName("TxOwner");
+        tempReg.setAddress("2 Main St");
+        tempReg.setCity("Madison");
+        tempReg.setTelephone("6085551111");
+        var tempUser = accountService.registerOwner(tempReg);
+        assertTrue(ownerService.deleteOwner(tempUser.getOwnerId()));
+        assertNull(inActivity(() -> ownerDao.findById(tempUser.getOwnerId())));
+
+        Vet tempVet = new Vet();
+        tempVet.setFirstName("Temp");
+        tempVet.setLastName("TxVet");
+        inActivity(() -> {
+            vetDao.save(tempVet);
+            return null;
+        });
+        assertNotNull(tempVet.getId());
+        vetService.deleteVet(tempVet.getId());
+        assertNull(inActivity(() -> vetDao.findById(tempVet.getId())));
     }
 
     private static class TestSessionAdapter extends AbstractSessionAdapter {

@@ -225,7 +225,7 @@ public class OwnerDao {
         entityQuery.remove(entityQuery.contains(petType) ? petType : entityQuery.merge(petType));
     }
 
-    private List<Owner> fetchOwnersWithPetsByIds(List<Integer> ownerIds) {
+    private List<Owner> fetchOwnersWithPetsByIds(@NonNull List<Integer> ownerIds) {
         if (ownerIds.isEmpty()) {
             return Collections.emptyList();
         }

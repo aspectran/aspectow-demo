@@ -43,7 +43,7 @@ import java.util.Objects;
  * <p>Created: 2026-12-28</p>
  */
 @Component("/owners/${ownerId}/pets/${petId}/vaccinations")
-public class VaccinationController {
+public class VaccinationActivity {
 
     private final OwnerDao ownerDao;
 
@@ -58,7 +58,7 @@ public class VaccinationController {
     private final DefaultValidator validator;
 
     @Autowired
-    public VaccinationController(OwnerDao ownerDao,
+    public VaccinationActivity(OwnerDao ownerDao,
                                  VaccinationDao vaccinationDao,
                                  MedicalServiceDao medicalServiceDao,
                                  VetDao vetDao,
@@ -154,7 +154,7 @@ public class VaccinationController {
         }
     }
 
-    private void populateFormModel(Translet translet, Owner owner, Pet pet, Vaccination vaccination) {
+    private void populateFormModel(@NonNull Translet translet, Owner owner, Pet pet, Vaccination vaccination) {
         List<MedicalService> vaccineServices = medicalServiceDao.findAll(
                 PageQuery.of(1, 50), MedicalServiceCategory.VACCINATION, null, null, true);
         List<Vet> vets = vetDao.findAll(PageQuery.of(1, 50));

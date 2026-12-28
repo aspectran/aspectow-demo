@@ -57,7 +57,7 @@ import java.util.Map;
  * <p>Created: 2026-12-28</p>
  */
 @Component
-public class AppointmentController {
+public class AppointmentActivity {
 
     private final AppointmentService appointmentService;
     private final AppointmentDao appointmentDao;
@@ -70,7 +70,7 @@ public class AppointmentController {
     private final DefaultValidator validator;
 
     @Autowired
-    public AppointmentController(AppointmentService appointmentService,
+    public AppointmentActivity(AppointmentService appointmentService,
                                  AppointmentDao appointmentDao,
                                  OwnerDao ownerDao,
                                  VetDao vetDao,

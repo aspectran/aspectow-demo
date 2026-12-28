@@ -15,12 +15,12 @@
  */
 package com.aspectran.aspectow.demo.petclinic;
 
-import com.aspectran.aspectow.demo.petclinic.account.AccountController;
+import com.aspectran.aspectow.demo.petclinic.account.AccountActivity;
 import com.aspectran.aspectow.demo.petclinic.account.ClinicAccessDeniedException;
 import com.aspectran.aspectow.demo.petclinic.account.ClinicSession;
 import com.aspectran.aspectow.demo.petclinic.account.ClinicSessionHolder;
 import com.aspectran.aspectow.demo.petclinic.appointment.Appointment;
-import com.aspectran.aspectow.demo.petclinic.appointment.AppointmentController;
+import com.aspectran.aspectow.demo.petclinic.appointment.AppointmentActivity;
 import com.aspectran.aspectow.demo.petclinic.appointment.AppointmentDao;
 import com.aspectran.aspectow.demo.petclinic.appointment.AppointmentForm;
 import com.aspectran.aspectow.demo.petclinic.appointment.AppointmentService;
@@ -172,10 +172,10 @@ class PetclinicPhase3Test {
     }
 
     private ClinicSession loginAs(String username, TestSessionAdapter sessionAdapter) throws Exception {
-        AccountController accountController = context.getBeanRegistry().getBean(AccountController.class);
+        AccountActivity accountActivity = context.getBeanRegistry().getBean(AccountActivity.class);
         InstantActivity loginActivity = prepareTestActivity("/account/demo-login", sessionAdapter);
         loginActivity.perform(() -> {
-            accountController.demoLogin(loginActivity.getTranslet(), username, null);
+            accountActivity.demoLogin(loginActivity.getTranslet(), username, null);
             return null;
         });
         return sessionAdapter.getAttribute(ClinicSessionHolder.CLINIC_SESSION_KEY);
@@ -345,8 +345,8 @@ class PetclinicPhase3Test {
     }
 
     @Test
-    void testAppointmentControllerAndDeskBoard() throws Exception {
-        AppointmentController controller = context.getBeanRegistry().getBean(AppointmentController.class);
+    void testAppointmentActivityAndDeskBoard() throws Exception {
+        AppointmentActivity activity = context.getBeanRegistry().getBean(AppointmentActivity.class);
         VetDao vetDao = context.getBeanRegistry().getBean(VetDao.class);
 
         Vet james = inActivity(() -> vetDao.findAll(PageQuery.of(1, 50))).stream()
@@ -357,7 +357,7 @@ class PetclinicPhase3Test {
         // Available slots API
         LocalDate nextTuesday = LocalDate.now().with(TemporalAdjusters.next(DayOfWeek.TUESDAY));
         Map<String, Object> slotResponse = inActivity(
-                () -> controller.availableSlots(james.getId(), nextTuesday.toString()));
+                () -> activity.availableSlots(james.getId(), nextTuesday.toString()));
         @SuppressWarnings("unchecked")
         List<TimeSlot> slots = (List<TimeSlot>) slotResponse.get("slots");
         assertNotNull(slots);
@@ -368,7 +368,7 @@ class PetclinicPhase3Test {
         loginAs("george", georgeSessionAdapter);
         InstantActivity ownerListActivity = prepareTestActivity("/appointments", georgeSessionAdapter);
         ownerListActivity.perform(() -> {
-            controller.listMyAppointments(ownerListActivity.getTranslet(), null);
+            activity.listMyAppointments(ownerListActivity.getTranslet(), null);
             List<Appointment> myAppts = ownerListActivity.getTranslet().getAttribute("appointments");
             assertNotNull(myAppts);
             assertTrue(myAppts.size() >= 3);
@@ -380,7 +380,7 @@ class PetclinicPhase3Test {
         loginAs("helen", helenSessionAdapter);
         InstantActivity deskActivity = prepareTestActivity("/desk/appointments", helenSessionAdapter);
         deskActivity.perform(() -> {
-            controller.deskAppointments(deskActivity.getTranslet(), null, null, null, null);
+            activity.deskAppointments(deskActivity.getTranslet(), null, null, null, null);
             Long todayTotal = deskActivity.getTranslet().getAttribute("todayTotal");
             assertNotNull(todayTotal);
             assertEquals(4L, todayTotal);

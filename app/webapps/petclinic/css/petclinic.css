@@ -19,10 +19,6 @@
   vertical-align: middle;
 }
 
-.petclinic .logo {
-  width: 200px;
-}
-
 .petclinic pre.error {
   text-wrap: auto;
   background-color: #1e2225;
@@ -76,25 +72,49 @@
 }
 
 .petclinic .navbar a.navbar-brand {
-  background: url("../images/spring-logo-dataflow.png") -1px -1px no-repeat;
-  width: 229px;
-  height: 46px;
-  display: inline-block;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.55rem;
+  padding: 0.45rem 0.25rem;
+  color: #ffffff;
+  font-size: 1.2rem;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+  line-height: 1;
   text-decoration: none;
   flex-shrink: 0;
+  transition: opacity 0.15s ease-in-out;
 }
 
-.petclinic .navbar a.navbar-brand span {
-  display: block;
-  width: 229px;
-  height: 46px;
-  background: url("../images/spring-logo-dataflow.png") -1px -48px no-repeat;
-  opacity: 0;
-  transition: opacity 0.12s ease-in-out;
+.petclinic .navbar a.navbar-brand:hover {
+  color: #ffffff;
+  opacity: 0.92;
 }
 
-.petclinic .navbar a:hover.navbar-brand span {
-  opacity: 1;
+.petclinic .navbar a.navbar-brand .brand-mark {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 2rem;
+  height: 2rem;
+  border-radius: 0.5rem;
+  background-color: #21738c;
+  color: #ffffff;
+  font-size: 1.05rem;
+  transition: background-color 0.15s ease-in-out;
+}
+
+.petclinic .navbar a.navbar-brand:hover .brand-mark {
+  background-color: #2a8dab;
+}
+
+.petclinic .navbar a.navbar-brand .brand-text {
+  color: #ffffff;
+}
+
+.petclinic .navbar a.navbar-brand .brand-text span {
+  color: #8fd3e8;
+  font-weight: 600;
 }
 
 .petclinic .navbar .navbar-nav > li > a {
@@ -133,19 +153,5 @@
 
 .petclinic .navbar-toggler:focus {
   box-shadow: none;
-}
-
-@media (max-width: 768px) {
-  .petclinic .navbar a.navbar-brand {
-    display: block;
-    margin: 0 auto;
-    width: 148px;
-    height: 50px;
-    float: none;
-    background: url("../images/spring-logo-dataflow-mobile.png") 0 center no-repeat;
-  }
-  .petclinic .navbar a.navbar-brand span {
-    display: none;
-  }
 }
 

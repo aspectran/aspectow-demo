@@ -15,7 +15,6 @@
  */
 package com.aspectran.aspectow.demo.petclinic.billing;
 
-import com.aspectran.aspectow.demo.petclinic.account.ClinicAccessDeniedException;
 import com.aspectran.aspectow.demo.petclinic.account.ClinicSession;
 import com.aspectran.aspectow.demo.petclinic.account.ClinicSessionHolder;
 import com.aspectran.aspectow.demo.petclinic.common.validation.DefaultValidator;
@@ -30,6 +29,7 @@ import com.aspectran.jpa.repository.PageQuery;
 import com.aspectran.utils.StringUtils;
 import jakarta.validation.groups.Default;
 import org.jspecify.annotations.NonNull;
+import org.jspecify.annotations.Nullable;
 
 import java.math.BigDecimal;
 import java.time.LocalDate;
@@ -43,7 +43,7 @@ import java.util.Map;
  * <p>Created: 2026-12-28</p>
  */
 @Component("/billing/invoices")
-public class BillingController {
+public class BillingActivity {
 
     private final InvoiceDao invoiceDao;
     private final BillingService billingService;
@@ -51,7 +51,7 @@ public class BillingController {
     private final DefaultValidator validator;
 
     @Autowired
-    public BillingController(InvoiceDao invoiceDao,
+    public BillingActivity(InvoiceDao invoiceDao,
                              BillingService billingService,
                              ClinicSessionHolder clinicSessionHolder,
                              DefaultValidator validator) {
@@ -114,7 +114,7 @@ public class BillingController {
     @Dispatch("billing/invoiceDetail")
     public void showInvoice(@NonNull Translet translet, @NonNull Integer invoiceId) {
         ClinicSession session = clinicSessionHolder.requireAuthenticated();
-        Invoice invoice = loadAuthorizedInvoice(invoiceId, session);
+        Invoice invoice = billingService.getAuthorizedInvoice(invoiceId, session);
 
         PaymentForm form = new PaymentForm();
         form.setAmount(invoice.getBalanceDue());
@@ -127,7 +127,7 @@ public class BillingController {
                                @NonNull Integer invoiceId,
                                @NonNull PaymentForm paymentForm) {
         ClinicSession session = clinicSessionHolder.requireAuthenticated();
-        Invoice invoice = loadAuthorizedInvoice(invoiceId, session);
+        Invoice invoice = billingService.getAuthorizedInvoice(invoiceId, session);
 
         ValidationResult result = validator.validate(paymentForm, Default.class);
         if (paymentForm.getPaymentMethod() == PaymentMethod.CARD) {
@@ -178,18 +178,6 @@ public class BillingController {
         translet.redirect("/billing/invoices/" + invoiceId);
     }
 
-    @NonNull
-    private Invoice loadAuthorizedInvoice(int invoiceId, @NonNull ClinicSession session) {
-        Invoice invoice = invoiceDao.findById(invoiceId);
-        if (invoice == null) {
-            throw new IllegalArgumentException("Invoice ID not found: " + invoiceId);
-        }
-        if (!session.isStaff() && !session.canAccessOwner(invoice.getOwner().getId())) {
-            throw new ClinicAccessDeniedException("You do not have permission to view this invoice.");
-        }
-        return invoice;
-    }
-
     private void populateInvoiceDetailModel(@NonNull Translet translet,
                                             @NonNull Invoice invoice,
                                             @NonNull PaymentForm paymentForm) {
@@ -201,6 +189,7 @@ public class BillingController {
         translet.setAttribute("paymentMethods", PaymentMethod.values());
     }
 
+    @Nullable
     private static LocalDate parseDate(String text) {
         if (!StringUtils.hasText(text)) {
             return null;

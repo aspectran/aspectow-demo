@@ -19,7 +19,6 @@ import com.aspectran.aspectow.demo.petclinic.account.ClinicSessionHolder;
 import com.aspectran.aspectow.demo.petclinic.appointment.AppointmentDao;
 import com.aspectran.aspectow.demo.petclinic.billing.Invoice;
 import com.aspectran.aspectow.demo.petclinic.billing.InvoiceDao;
-import com.aspectran.aspectow.demo.petclinic.billing.PaymentDao;
 import com.aspectran.aspectow.demo.petclinic.common.validation.ValidationResult;
 import com.aspectran.core.activity.Translet;
 import com.aspectran.core.component.bean.annotation.Autowired;
@@ -45,9 +44,11 @@ import java.util.Objects;
  * @author Arjen Poutsma
  */
 @Component("/owners/${ownerId}")
-public class PetController {
+public class PetActivity {
 
     private final OwnerDao ownerDao;
+
+    private final OwnerService ownerService;
 
     private final VaccinationDao vaccinationDao;
 
@@ -57,27 +58,25 @@ public class PetController {
 
     private final InvoiceDao invoiceDao;
 
-    private final PaymentDao paymentDao;
-
     private final ClinicSessionHolder clinicSessionHolder;
 
     private final PetValidator validator;
 
 	@Autowired
-    public PetController(OwnerDao ownerDao,
+    public PetActivity(OwnerDao ownerDao,
+                         OwnerService ownerService,
                          VaccinationDao vaccinationDao,
                          AppointmentDao appointmentDao,
                          VisitDao visitDao,
                          InvoiceDao invoiceDao,
-                         PaymentDao paymentDao,
                          ClinicSessionHolder clinicSessionHolder,
                          PetValidator validator) {
         this.ownerDao = ownerDao;
+        this.ownerService = ownerService;
         this.vaccinationDao = vaccinationDao;
         this.appointmentDao = appointmentDao;
         this.visitDao = visitDao;
         this.invoiceDao = invoiceDao;
-        this.paymentDao = paymentDao;
         this.clinicSessionHolder = clinicSessionHolder;
         this.validator = validator;
 	}
@@ -216,21 +215,8 @@ public class PetController {
     @Redirect("/owners/${ownerId}")
     public void deletePet(@NonNull Translet translet, @NonNull Integer ownerId, @NonNull Integer petId) {
         clinicSessionHolder.assertOwnerAccess(ownerId);
-        Owner owner = findOwner(ownerId, petId);
-        Pet pet = owner.getPet(petId);
-        if (pet != null) {
-            List<Integer> visitIds = visitDao.findIdsByPetIds(List.of(petId));
-            List<Integer> invoiceIds = invoiceDao.findIdsByVisitIds(visitIds);
-            paymentDao.deleteByInvoiceIds(invoiceIds);
-            invoiceDao.deleteByIds(invoiceIds);
-            visitDao.deleteItemsByVisitIds(visitIds);
-            visitDao.clearAppointmentReferenceByPetId(petId);
-            appointmentDao.deleteByPetId(petId);
-            vaccinationDao.deleteByPetId(petId);
-            owner.getPets().remove(pet);
-            ownerDao.save(owner);
-            translet.getOutputFlashMap().put("message", "Pet has been removed");
-        }
+        ownerService.deletePet(ownerId, petId);
+        translet.getOutputFlashMap().put("message", "Pet has been removed");
     }
 
     private Collection<PetType> populatePetTypes() {

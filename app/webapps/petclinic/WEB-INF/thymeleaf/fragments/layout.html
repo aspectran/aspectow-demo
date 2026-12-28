@@ -5,8 +5,11 @@
 
 <th:block th:fragment="content">
     <!-- Main Navigation Bar -->
-    <nav class="navbar navbar-expand-lg navbar-dark py-md-2 py-lg-0 ps-2 ps-lg-3" role="navigation">
-      <a class="navbar-brand mx-sm-auto ms-md-2" th:href="@{/}"><span></span></a>
+    <nav class="navbar navbar-expand-lg navbar-dark py-2 py-lg-0 ps-2 ps-lg-3 pe-2 pe-lg-0" role="navigation">
+      <a class="navbar-brand mx-sm-auto ms-md-2" th:href="@{/}" title="Aspectran PetClinic">
+        <span class="brand-mark" aria-hidden="true"><i class="bi bi-heart-pulse-fill"></i></span>
+        <span class="brand-text">Pet<span>Clinic</span></span>
+      </a>
       <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#main-navbar" aria-controls="main-navbar" aria-expanded="false" aria-label="Toggle navigation">
         <span class="navbar-toggler-icon"></span>
       </button>
@@ -211,12 +214,6 @@
     <div class="container py-4 px-3 px-lg-4 xd-container">
 
         <th:block th:insert="${template}" />
-
-        <div class="row mt-5 pt-4 border-top">
-          <div class="col-12 my-3 text-center">
-            <img th:src="@{/images/spring-logo.svg}" alt="VMware Tanzu Logo" class="logo opacity-75">
-          </div>
-        </div>
     </div>
 </th:block>
 

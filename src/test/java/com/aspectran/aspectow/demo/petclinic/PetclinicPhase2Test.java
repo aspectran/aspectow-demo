@@ -314,9 +314,38 @@ class PetclinicPhase2Test {
             return null;
         });
 
-        // OWNER cannot edit another owner's pet
+        InstantActivity ownerFindFormActivity = prepareTestActivity("/owners/find", sessionAdapter);
+        ownerFindFormActivity.perform(() -> {
+            assertThrows(ClinicAccessDeniedException.class,
+                    () -> ownerActivity.initFindForm(ownerFindFormActivity.getTranslet(), null));
+            return null;
+        });
+
+        InstantActivity ownerSearchActivity = prepareTestActivity("/owners", sessionAdapter);
+        ownerSearchActivity.perform(() -> {
+            assertThrows(ClinicAccessDeniedException.class,
+                    () -> ownerActivity.processFindForm(ownerSearchActivity.getTranslet(), ""));
+            return null;
+        });
+
+        // OWNER cannot view or edit another owner or their pet
         Owner jean = inActivity(() -> ownerDao.findByLastName("Coleman", PageQuery.of(1, 5))).getFirst();
         Pet samantha = jean.getPets().getFirst();
+        InstantActivity otherOwnerActivity = prepareTestActivity("/owners/" + jean.getId(), sessionAdapter);
+        otherOwnerActivity.perform(() -> {
+            assertThrows(ClinicAccessDeniedException.class,
+                    () -> ownerActivity.showOwner(otherOwnerActivity.getTranslet(), jean.getId()));
+            return null;
+        });
+
+        InstantActivity otherPetViewActivity = prepareTestActivity(
+                "/owners/" + jean.getId() + "/pets/" + samantha.getId(), sessionAdapter);
+        otherPetViewActivity.perform(() -> {
+            assertThrows(ClinicAccessDeniedException.class,
+                    () -> petActivity.showPet(otherPetViewActivity.getTranslet(), jean.getId(), samantha.getId()));
+            return null;
+        });
+
         InstantActivity otherPetActivity = prepareTestActivity(
                 "/owners/" + jean.getId() + "/pets/" + samantha.getId() + "/edit", sessionAdapter);
         otherPetActivity.perform(() -> {
@@ -325,9 +354,26 @@ class PetclinicPhase2Test {
             return null;
         });
 
-        // OWNER can edit their own pet
+        // OWNER can view and edit their own owner details and pet
         Owner georgeOwner = inActivity(() -> ownerDao.findById(georgeSession.getOwnerId()));
         Pet leo = georgeOwner.getPets().getFirst();
+        InstantActivity ownOwnerActivity = prepareTestActivity("/owners/" + georgeOwner.getId(), sessionAdapter);
+        ownOwnerActivity.perform(() -> {
+            ownerActivity.showOwner(ownOwnerActivity.getTranslet(), georgeOwner.getId());
+            Owner loadedOwner = ownOwnerActivity.getTranslet().getAttribute("owner");
+            assertEquals(georgeOwner.getId(), loadedOwner.getId());
+            return null;
+        });
+
+        InstantActivity ownPetViewActivity = prepareTestActivity(
+                "/owners/" + georgeOwner.getId() + "/pets/" + leo.getId(), sessionAdapter);
+        ownPetViewActivity.perform(() -> {
+            petActivity.showPet(ownPetViewActivity.getTranslet(), georgeOwner.getId(), leo.getId());
+            Pet loadedPet = ownPetViewActivity.getTranslet().getAttribute("pet");
+            assertEquals("Leo", loadedPet.getName());
+            return null;
+        });
+
         InstantActivity ownPetActivity = prepareTestActivity(
                 "/owners/" + georgeOwner.getId() + "/pets/" + leo.getId() + "/edit", sessionAdapter);
         ownPetActivity.perform(() -> {

@@ -39,9 +39,8 @@ import java.util.Map;
 import java.util.Objects;
 
 /**
- * @author Juergen Hoeller
- * @author Ken Krebs
- * @author Arjen Poutsma
+ * Activity handling pet clinical chart views, registration, profile updates,
+ * and removal under an owner account.
  */
 @Component("/owners/${ownerId}")
 public class PetActivity {
@@ -84,6 +83,7 @@ public class PetActivity {
     @Request("/pets/${petId}")
     @Dispatch("pets/petDetails")
     public void showPet(@NonNull Translet translet, @NonNull Integer ownerId, @NonNull Integer petId) {
+        clinicSessionHolder.assertOwnerAccess(ownerId);
         Owner owner = findOwner(ownerId, petId);
         Pet pet = owner.getPet(petId);
         List<Vaccination> vaccinations = vaccinationDao.findByPetId(petId);

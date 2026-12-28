@@ -33,10 +33,15 @@
                         <i class="bi bi-trash me-1" aria-hidden="true"></i>Delete Owner
                     </button>
                 </form>
-                <a th:if="${!param.page}" class="btn btn-outline-secondary btn-sm" th:href="@{/owners/find}">
-                    <i class="bi bi-arrow-left me-1" aria-hidden="true"></i>Back
-                </a>
-                <a th:if="${param.page}" class="btn btn-outline-secondary btn-sm" th:href="@{/owners(page=${param.page})}">
+                <th:block th:if="${clinicSession != null and clinicSession.staff}">
+                    <a th:if="${!param.page}" class="btn btn-outline-secondary btn-sm" th:href="@{/owners/find}">
+                        <i class="bi bi-arrow-left me-1" aria-hidden="true"></i>Back
+                    </a>
+                    <a th:if="${param.page}" class="btn btn-outline-secondary btn-sm" th:href="@{/owners(page=${param.page})}">
+                        <i class="bi bi-arrow-left me-1" aria-hidden="true"></i>Back
+                    </a>
+                </th:block>
+                <a th:if="${clinicSession == null or !clinicSession.staff}" class="btn btn-outline-secondary btn-sm" th:href="@{/}">
                     <i class="bi bi-arrow-left me-1" aria-hidden="true"></i>Back
                 </a>
             </div>

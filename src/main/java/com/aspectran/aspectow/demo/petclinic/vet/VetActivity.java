@@ -35,10 +35,8 @@ import java.util.List;
 import java.util.Map;
 
 /**
- * @author Juergen Hoeller
- * @author Mark Fisher
- * @author Ken Krebs
- * @author Arjen Poutsma
+ * Activity handling veterinarian directory browsing with specialty filtering,
+ * weekly clinic schedules, and veterinarian management.
  */
 @Component
 public class VetActivity {
@@ -66,7 +64,7 @@ public class VetActivity {
         this.validator = validator;
     }
 
-    @Request("/vets.html")
+    @Request("/vets")
     @Dispatch("vets/vetList")
     public void vetList(@NonNull Translet translet, Integer specialtyId) {
         PageQuery pageQuery = PageQuery.of(translet, 5);
@@ -119,7 +117,7 @@ public class VetActivity {
         assert vet.getId() != null;
 
         translet.getOutputFlashMap().put("message", "New Veterinarian Created");
-        translet.redirect("/vets.html", redirectParams(page, specialtyId));
+        translet.redirect("/vets", redirectParams(page, specialtyId));
     }
 
     @RequestToGet("/vets/${vetId}/edit")
@@ -154,7 +152,7 @@ public class VetActivity {
         vetDao.save(existingVet);
 
         translet.getOutputFlashMap().put("message", "Veterinarian Information Updated");
-        translet.redirect("/vets.html", redirectParams(page, specialtyId));
+        translet.redirect("/vets", redirectParams(page, specialtyId));
     }
 
     @RequestToPost("/vets/${vetId}/delete")
@@ -163,7 +161,7 @@ public class VetActivity {
         vetService.deleteVet(vetId);
 
         translet.getOutputFlashMap().put("message", "Veterinarian Deleted");
-        translet.redirect("/vets.html", redirectParams(page, specialtyId));
+        translet.redirect("/vets", redirectParams(page, specialtyId));
     }
 
     private static Map<String, String> redirectParams(Integer page, Integer specialtyId) {

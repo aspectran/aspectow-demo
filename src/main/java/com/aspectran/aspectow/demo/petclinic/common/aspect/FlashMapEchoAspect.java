@@ -39,7 +39,7 @@ import org.jspecify.annotations.NonNull;
                 "+: /billing/**",
                 "+: /admin/**",
                 "+: /owners/**",
-                "+: /vets.html",
+                "+: /vets",
                 "+: /vets/**",
                 "+: /services/**"
         }

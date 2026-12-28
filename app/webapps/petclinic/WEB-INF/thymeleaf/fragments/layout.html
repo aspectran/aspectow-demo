@@ -17,8 +17,9 @@
 
         <ul class="navbar-nav me-auto" th:remove="all">
 
-          <li th:fragment="menuItem(link, active, title, glyph, text)" class="nav-item">
-            <a th:class="${active == menu ? 'nav-link active' : 'nav-link'}" th:href="@{__${link}__}" th:title="${title}">
+          <li th:fragment="menuItem(link, active, title, glyph, text)" class="nav-item"
+              th:with="resolvedMenu=${(menu == 'owners' and clinicSession != null and clinicSession.owner and clinicSession.ownerId != null and owner != null and owner.id == clinicSession.ownerId) ? 'myPets' : menu}">
+            <a th:class="${active == resolvedMenu ? 'nav-link active' : 'nav-link'}" th:href="@{__${link}__}" th:title="${title}">
               <i th:class="'bi bi-' + ${glyph} + ' me-1'" aria-hidden="true"></i>
               <span th:text="${text}">Template</span>
             </a>
@@ -61,12 +62,14 @@
             </li>
           </th:block>
 
-          <li th:replace="~{::menuItem ('/owners/find','owners','Find owners','search',#{nav.owners})}">
-            <i class="bi bi-search me-1" aria-hidden="true"></i>
-            <span>Find owners</span>
-          </li>
+          <th:block th:if="${clinicSession != null and clinicSession.staff}">
+            <li th:replace="~{::menuItem ('/owners/find','owners','Find owners','search',#{nav.owners})}">
+              <i class="bi bi-search me-1" aria-hidden="true"></i>
+              <span>Find owners</span>
+            </li>
+          </th:block>
 
-          <li th:replace="~{::menuItem ('/vets.html','vets','Veterinarians','heart-pulse',#{nav.vets})}">
+          <li th:replace="~{::menuItem ('/vets','vets','Veterinarians','heart-pulse',#{nav.vets})}">
             <i class="bi bi-heart-pulse me-1" aria-hidden="true"></i>
             <span>Veterinarians</span>
           </li>
@@ -88,7 +91,7 @@
     </nav>
 
     <!-- Sub Utility Bar (Theme-adaptive) -->
-    <div class="petclinic-topbar bg-body-tertiary border d-print-none px-3 px-lg-4 py-2">
+    <div class="petclinic-topbar bg-body-tertiary border-top border-bottom shadow-sm d-print-none px-3 px-lg-4 py-2">
       <div class="d-flex flex-wrap justify-content-between align-items-center gap-2">
         <div class="d-flex align-items-center gap-3 small">
           <span class="text-body-secondary d-none d-sm-inline">

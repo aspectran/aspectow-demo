@@ -34,10 +34,8 @@ import java.util.List;
 import java.util.Map;
 
 /**
- * @author Juergen Hoeller
- * @author Ken Krebs
- * @author Arjen Poutsma
- * @author Michael Isvy
+ * Activity handling pet owner search, registration, profile updates,
+ * removal, and owner detail views.
  */
 @Component
 public class OwnerActivity {
@@ -64,6 +62,7 @@ public class OwnerActivity {
 	@Request("/owners/find")
     @Dispatch("owners/findOwners")
 	public void initFindForm(@NonNull Translet translet, Integer ownerId) {
+        clinicSessionHolder.requireStaff();
         Owner owner = (ownerId == null ? new Owner() : ownerDao.findById(ownerId));
         translet.setAttribute("owner", owner);
 	}
@@ -71,6 +70,7 @@ public class OwnerActivity {
 	@Request("/owners")
     @Dispatch("owners/ownersList")
 	public void processFindForm(@NonNull Translet translet, String lastName) {
+        clinicSessionHolder.requireStaff();
 		// find owners by last name
         PageQuery pageQuery = PageQuery.of(translet, 5);
         List<Owner> listOwners = ownerDao.findByLastName(StringUtils.nullToEmpty(lastName), pageQuery);
@@ -176,6 +176,7 @@ public class OwnerActivity {
 	@Request("/owners/${ownerId}")
     @Dispatch("owners/ownerDetails")
 	public void showOwner(@NonNull Translet translet, @NonNull Integer ownerId) {
+        clinicSessionHolder.assertOwnerAccess(ownerId);
         Owner owner = ownerDao.findById(ownerId);
         if (owner == null) {
             translet.setAttribute("error", "The owner with id " + ownerId + " doesn't exist.");

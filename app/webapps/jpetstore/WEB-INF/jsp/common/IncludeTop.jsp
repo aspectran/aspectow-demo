@@ -53,7 +53,7 @@
 </nav>
 
 <!-- Sub Utility Bar (Theme-adaptive) -->
-<div class="jpetstore-topbar bg-body-tertiary border d-print-none px-3 px-lg-4 py-2">
+<div class="jpetstore-topbar bg-body-tertiary border-top border-bottom shadow-sm d-print-none px-3 px-lg-4 py-2">
     <div class="d-flex flex-wrap justify-content-between align-items-center gap-2">
         <div class="d-flex align-items-center gap-3 small">
             <span class="text-body-secondary d-none d-lg-inline">

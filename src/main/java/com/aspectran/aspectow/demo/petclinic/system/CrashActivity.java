@@ -19,11 +19,8 @@ import com.aspectran.core.component.bean.annotation.Component;
 import com.aspectran.core.component.bean.annotation.Request;
 
 /**
- * Controller used to showcase what happens when an exception is thrown
- *
- * @author Michael Isvy
- * <p/>
- * Also see how a view that resolves to "error" has been added ("error.html").
+ * Activity used to demonstrate global exception handling and error page rendering
+ * when an unhandled runtime exception occurs.
  */
 @Component
 public class CrashActivity {

@@ -42,11 +42,8 @@ import java.util.List;
 import java.util.Objects;
 
 /**
- * @author Juergen Hoeller
- * @author Ken Krebs
- * @author Arjen Poutsma
- * @author Michael Isvy
- * @author Dave Syer
+ * Activity handling clinical visit recording, treatment item entry with
+ * automatic invoice issuance, and visit detail views.
  */
 @Component("/owners/${ownerId}/pets/${petId}/visits")
 public class VisitActivity {

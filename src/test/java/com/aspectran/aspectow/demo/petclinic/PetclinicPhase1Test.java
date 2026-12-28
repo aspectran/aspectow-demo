@@ -15,6 +15,7 @@
  */
 package com.aspectran.aspectow.demo.petclinic;
 
+import com.aspectran.aspectow.demo.petclinic.account.AccountActivity;
 import com.aspectran.aspectow.demo.petclinic.catalog.MedicalService;
 import com.aspectran.aspectow.demo.petclinic.catalog.MedicalServiceActivity;
 import com.aspectran.aspectow.demo.petclinic.catalog.MedicalServiceCategory;
@@ -32,6 +33,8 @@ import com.aspectran.aspectow.demo.petclinic.vet.VetScheduleDao;
 import com.aspectran.core.activity.InstantAction;
 import com.aspectran.core.activity.InstantActivity;
 import com.aspectran.core.activity.request.ParameterMap;
+import com.aspectran.core.adapter.AbstractSessionAdapter;
+import com.aspectran.core.adapter.SessionAdapter;
 import com.aspectran.core.context.ActivityContext;
 import com.aspectran.core.context.builder.HybridActivityContextBuilder;
 import com.aspectran.core.context.config.AspectranConfig;
@@ -52,9 +55,14 @@ import java.nio.file.Path;
 import java.sql.Connection;
 import java.sql.DriverManager;
 import java.sql.Statement;
+import java.util.Collections;
 import java.util.Comparator;
+import java.util.Enumeration;
+import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
+import java.util.UUID;
 import java.util.stream.Stream;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
@@ -265,18 +273,26 @@ class PetclinicPhase1Test {
     }
 
     private static InstantActivity prepareTestActivity(String requestName) throws Exception {
+        return prepareTestActivity(requestName, null);
+    }
+
+    private static InstantActivity prepareTestActivity(String requestName, SessionAdapter sessionAdapter) throws Exception {
         TransletRule rule = new TransletRule();
         rule.setName(requestName);
         rule.touchRequestRule();
         rule.setResponseRule(new ResponseRule(true));
         InstantActivity activity = new InstantActivity(context);
         activity.setParameterMap(new ParameterMap());
+        if (sessionAdapter != null) {
+            activity.setSessionAdapter(sessionAdapter);
+        }
         activity.prepare(rule);
         return activity;
     }
 
     @Test
     void testActivitiesPopulateExpectedAttributes() throws Exception {
+        AccountActivity accountActivityBean = context.getBeanRegistry().getBean(AccountActivity.class);
         MedicalServiceActivity serviceActivityBean = context.getBeanRegistry().getBean(MedicalServiceActivity.class);
         VetActivity vetActivityBean = context.getBeanRegistry().getBean(VetActivity.class);
         OwnerActivity ownerActivityBean = context.getBeanRegistry().getBean(OwnerActivity.class);
@@ -292,7 +308,7 @@ class PetclinicPhase1Test {
             return null;
         });
 
-        InstantActivity vetActivity = prepareTestActivity("/vets.html");
+        InstantActivity vetActivity = prepareTestActivity("/vets");
         vetActivity.perform(() -> {
             vetActivityBean.vetList(vetActivity.getTranslet(), null);
             Map<Integer, List<VetSchedule>> vetSchedulesMap =
@@ -302,7 +318,14 @@ class PetclinicPhase1Test {
             return null;
         });
 
-        InstantActivity ownerActivity = prepareTestActivity("/owners");
+        TestSessionAdapter staffSession = new TestSessionAdapter();
+        InstantActivity loginActivity = prepareTestActivity("/account/demo-login", staffSession);
+        loginActivity.perform(() -> {
+            accountActivityBean.demoLogin(loginActivity.getTranslet(), "helen", null);
+            return null;
+        });
+
+        InstantActivity ownerActivity = prepareTestActivity("/owners", staffSession);
         List<Owner> owners = ownerActivity.perform(() -> {
             ownerActivityBean.processFindForm(ownerActivity.getTranslet(), "");
             List<Owner> list = ownerActivity.getTranslet().getAttribute("listOwners");
@@ -312,7 +335,7 @@ class PetclinicPhase1Test {
         });
 
         Owner firstOwner = owners.getFirst();
-        InstantActivity detailActivity = prepareTestActivity("/owners/" + firstOwner.getId());
+        InstantActivity detailActivity = prepareTestActivity("/owners/" + firstOwner.getId(), staffSession);
         detailActivity.perform(() -> {
             ownerActivityBean.showOwner(detailActivity.getTranslet(), firstOwner.getId());
             Owner loadedOwner = detailActivity.getTranslet().getAttribute("owner");
@@ -331,6 +354,106 @@ class PetclinicPhase1Test {
             // Re-run creation script to confirm idempotency on existing DB
             stmt.execute("RUNSCRIPT FROM 'classpath:com/aspectran/aspectow/demo/petclinic/common/db/h2/petclinic-creation.sql'");
         }
+    }
+
+    private static class TestSessionAdapter extends AbstractSessionAdapter {
+
+        private final Map<String, Object> attributes = new HashMap<>();
+        private String id;
+        private boolean valid = true;
+        private boolean isNew = true;
+
+        TestSessionAdapter() {
+            super(new Object());
+        }
+
+        private String ensureId() {
+            if (id == null) {
+                id = UUID.randomUUID().toString();
+            }
+            return id;
+        }
+
+        @Override
+        public String getId() {
+            return ensureId();
+        }
+
+        @Override
+        public String getId(boolean create) {
+            return create ? ensureId() : id;
+        }
+
+        @Override
+        public long getCreationTime() {
+            return 0;
+        }
+
+        @Override
+        public long getLastAccessedTime() {
+            return 0;
+        }
+
+        @Override
+        public void setMaxInactiveInterval(int interval) {
+        }
+
+        @Override
+        public int getMaxInactiveInterval() {
+            return 1800;
+        }
+
+        @Override
+        public Enumeration<String> getAttributeNames() {
+            return Collections.enumeration(attributes.keySet());
+        }
+
+        @Override
+        public Set<String> getAttributeNameSet() {
+            return Set.copyOf(attributes.keySet());
+        }
+
+        @Override
+        @SuppressWarnings("unchecked")
+        public <T> T getAttribute(String name) {
+            return (T) attributes.get(name);
+        }
+
+        @Override
+        public void setAttribute(String name, Object value) {
+            ensureId();
+            isNew = false;
+            attributes.put(name, value);
+        }
+
+        @Override
+        public void removeAttribute(String name) {
+            attributes.remove(name);
+        }
+
+        @Override
+        public void invalidate() {
+            attributes.clear();
+            id = null;
+            valid = false;
+        }
+
+        @Override
+        public boolean isValid() {
+            return valid;
+        }
+
+        @Override
+        public boolean isNew() {
+            return isNew;
+        }
+
+        @Override
+        public String changeSessionId() {
+            id = UUID.randomUUID().toString();
+            return id;
+        }
+
     }
 
 }

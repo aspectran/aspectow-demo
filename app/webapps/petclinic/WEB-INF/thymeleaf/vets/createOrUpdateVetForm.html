@@ -45,7 +45,7 @@
                                     <i class="bi bi-check-lg me-1" aria-hidden="true"></i><span th:text="${text}">Add Veterinarian</span>
                                 </button>
                                 <button th:if="${!param.page}" type="button" class="btn btn-outline-secondary" onclick="history.back();">Cancel</button>
-                                <a th:if="${param.page}" class="btn btn-outline-secondary" th:href="@{/vets.html(page=${param.page}, specialtyId=${param.specialtyId})}">Cancel</a>
+                                <a th:if="${param.page}" class="btn btn-outline-secondary" th:href="@{/vets(page=${param.page}, specialtyId=${param.specialtyId})}">Cancel</a>
                                 <button th:if="${!vet['new']}" type="submit"
                                         class="btn btn-outline-danger ms-sm-auto"
                                         th:formaction="@{/vets/__${vet.id}__/delete(page=${param.page} ?: '1', specialtyId=${param.specialtyId})}"

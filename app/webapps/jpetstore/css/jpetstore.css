@@ -1,0 +1,131 @@
+/*
+ * Copyright (c) 2018-present The Aspectran Project
+ *
+ * Licensed under the Apache License, Version 2.0 (the "License");
+ * you may not use this file except in compliance with the License.
+ * You may obtain a copy of the License at
+ *
+ *     http://www.apache.org/licenses/LICENSE-2.0
+ *
+ * Unless required by applicable law or agreed to in writing, software
+ * distributed under the License is distributed on an "AS IS" BASIS,
+ * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+ * See the License for the specific language governing permissions and
+ * limitations under the License.
+ */
+.jpetstore .jpetstore-topbar {
+  position: relative;
+  z-index: 1020;
+}
+
+.jpetstore .jpetstore-topbar .btn,
+.jpetstore .jpetstore-topbar .btn-group > .btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  height: 1.875rem;
+  padding: 0 0.55rem;
+  font-size: 0.8125rem;
+  line-height: 1;
+  gap: 0.35rem;
+}
+
+.jpetstore .jpetstore-topbar .jpetstore-search {
+  min-width: 120px;
+  max-width: 180px;
+}
+
+.jpetstore .jpetstore-topbar .jpetstore-search .form-control {
+  height: 1.875rem;
+  font-size: 0.8125rem;
+  padding: 0.25rem 0.5rem;
+}
+
+.jpetstore .jpetstore-topbar .jpetstore-search .btn {
+  padding: 0 0.5rem;
+}
+
+.jpetstore .jpetstore-topbar .btn .badge {
+  display: inline-flex;
+  align-items: center;
+  line-height: 1;
+  padding: 0.2rem 0.42rem;
+  font-size: 0.6875rem;
+  font-weight: 600;
+  vertical-align: middle;
+}
+
+.jpetstore .jpetstore-topbar .dropdown-toggle::after {
+  margin-left: 0.15rem;
+}
+
+.jpetstore .navbar {
+  background-color: #353b3e;
+  margin-bottom: 0;
+  padding-top: 0;
+  padding-bottom: 0;
+  border: 0;
+}
+
+.jpetstore .navbar a.navbar-brand {
+  display: inline-flex;
+  align-items: center;
+  padding: 0.25rem 0;
+  text-decoration: none;
+  flex-shrink: 0;
+}
+
+.jpetstore .navbar a.navbar-brand img {
+  height: 44px;
+  width: auto;
+  display: block;
+}
+
+.jpetstore .navbar .navbar-nav > li > a {
+  font-size: 0.875rem;
+  font-weight: 600;
+  padding: 1.05rem 0.9rem;
+  white-space: nowrap;
+  transition: background-color 0.15s ease-in-out, color 0.15s ease-in-out;
+  text-transform: uppercase;
+}
+
+.jpetstore .navbar .navbar-nav > li > a.active {
+  color: #ffffff;
+  background-color: rgba(255, 255, 255, 0.12);
+}
+
+.jpetstore .navbar .navbar-nav > li:hover > a {
+  color: #ffffff;
+  background-color: #21738c;
+}
+
+.jpetstore .navbar .navbar-collapse.show .navbar-nav,
+.jpetstore .navbar .navbar-collapse.collapsing .navbar-nav {
+  padding-top: 0.75rem;
+  padding-bottom: 0.75rem;
+}
+
+.jpetstore .navbar .navbar-collapse.show .nav-link,
+.jpetstore .navbar .navbar-collapse.collapsing .nav-link {
+  padding: 0.65rem 1rem;
+}
+
+.jpetstore .navbar-toggler {
+  border: 0;
+}
+
+.jpetstore .navbar-toggler:focus {
+  box-shadow: none;
+}
+
+@media (max-width: 768px) {
+  .jpetstore .navbar a.navbar-brand {
+    display: block;
+    margin: 0 auto;
+    padding-left: 40px;
+  }
+  .jpetstore .navbar a.navbar-brand img {
+    height: 38px;
+  }
+}

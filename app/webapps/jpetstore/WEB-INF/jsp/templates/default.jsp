@@ -39,6 +39,7 @@
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.13.2/font/bootstrap-icons.min.css" integrity="sha256-ecmcGh4Ok3+AilgWVyi37QCADwLvXvz80Q3+cUZOZ10=" crossorigin="anonymous">
     <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.9/dist/js/bootstrap.bundle.min.js" integrity="sha384-WyOxWvTyr1QaMPfiPJSv76iReVthorl5uWlFtZPyK0IEB0hGzo9y5Bp9mYanr8Bu" crossorigin="anonymous"></script>
     <script src="https://cdn.jsdelivr.net/npm/htmx.org@2.0.7/dist/htmx.min.js" integrity="sha256-YCMa5rqds4JesVomESLV9VkhxNU7Zr9jfcGLTuJ8efk=" crossorigin="anonymous"></script>
+    <link rel="stylesheet" type="text/css" href="<aspectran:url value="/css/jpetstore.css?v=20261228"/>"/>
     <script src="<aspectran:token type='bean' expression='cdnAssets^url'/>/js/navigation.js?v=20250923"></script>
     <script src="<aspectran:token type='bean' expression='cdnAssets^url'/>/js/theme-toggler.js?v=20251005"></script>
 </head>
@@ -189,7 +190,7 @@
             </nav>
         </div>
     </div>
-    <div class="container page-content" id="jpetstore-content">
+    <div class="container page-content jpetstore" id="jpetstore-content">
         <c:if test="${not empty INCLUDE_PAGE}">
             <jsp:include page="/WEB-INF/jsp/${INCLUDE_PAGE}.jsp"/>
         </c:if>

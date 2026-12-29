@@ -44,6 +44,7 @@
                 <argument>#{dataSource}</argument>
             </bean>
         </property>
+        <property name="queryMonitorEnabled" valueType="boolean">true</property>
     </bean>
 
 </aspectran>

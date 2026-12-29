@@ -7,7 +7,11 @@
     <include file="${aspectran.basePath:-app}/config/logging/included/logback-console.xml"/>
 
     <logger name="com.aspectran.daemon.command.polling.DefaultFileCommander" level="trace"/>
+    <logger name="com.aspectran.aspectow.appmon.engine.persist.db.mapper" level="error"/>
+    <logger name="com.aspectran.aspectow.console.common.db.mapper" level="error"/>
+
     <logger name="com.aspectran.aspectow.demo" level="debug"/>
-    <logger name="com.aspectran.aspectow.demo.jpetstore.common.db.mapper.AccountMapper" level="error"/>
+    <logger name="com.aspectran.aspectow.demo.jpetstore.common.db.mapper" level="error"/>
+    <logger name="com.aspectran.aspectow.demo.todos.db.mapper" level="error"/>
 
 </configuration>

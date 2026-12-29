@@ -55,18 +55,18 @@ app: {
         exportInterval: 1000
     }
     log: {
-        id: app
-        title: JPetStore App
-        file: /logs/jpetstore.log
-        lastLines: 300
-        sampleInterval: 300
-        enabled: false
-    }
-    log: {
         id: access
         title: JPetStore Access
         file: /logs/jpetstore-access.log
         lastLines: 100
+        sampleInterval: 300
+        enabled: false
+    }
+    log: {
+        id: app
+        title: JPetStore App
+        file: /logs/jpetstore.log
+        lastLines: 300
         sampleInterval: 300
         enabled: false
     }
@@ -121,18 +121,18 @@ app: {
         exportInterval: 1000
     }
     log: {
-        id: app
-        title: PetClinic App
-        file: /logs/petclinic.log
-        lastLines: 300
-        sampleInterval: 300
-        enabled: false
-    }
-    log: {
         id: access
         title: PetClinic Access
         file: /logs/petclinic-access.log
         lastLines: 100
+        sampleInterval: 300
+        enabled: false
+    }
+    log: {
+        id: app
+        title: PetClinic App
+        file: /logs/petclinic.log
+        lastLines: 300
         sampleInterval: 300
         enabled: false
     }
@@ -173,18 +173,18 @@ app: {
         exportInterval: 900
     }
     log: {
-        id: app
-        title: Todos App
-        file: /logs/todos.log
-        lastLines: 300
-        sampleInterval: 300
-        enabled: false
-    }
-    log: {
         id: access
         title: Todos Access
         file: /logs/todos-access.log
         lastLines: 100
+        sampleInterval: 300
+        enabled: false
+    }
+    log: {
+        id: app
+        title: Todos App
+        file: /logs/todos.log
+        lastLines: 300
         sampleInterval: 300
         enabled: false
     }
@@ -204,18 +204,18 @@ app: {
         target: tow.server/examples
     }
     log: {
-        id: app
-        title: Examples App
-        file: /logs/examples.log
-        lastLines: 300
-        sampleInterval: 300
-        enabled: false
-    }
-    log: {
         id: access
         title: Examples Access
         file: /logs/examples-access.log
         lastLines: 100
+        sampleInterval: 300
+        enabled: false
+    }
+    log: {
+        id: app
+        title: Examples App
+        file: /logs/examples.log
+        lastLines: 300
         sampleInterval: 300
         enabled: false
     }
@@ -261,18 +261,18 @@ app: {
         heading: true
     }
     log: {
-        id: app
-        title: Root App
-        file: /logs/root.log
-        lastLines: 300
-        sampleInterval: 300
-        enabled: false
-    }
-    log: {
         id: access
         title: Root Access
         file: /logs/root-access.log
         lastLines: 100
+        sampleInterval: 300
+        enabled: false
+    }
+    log: {
+        id: app
+        title: Root App
+        file: /logs/root.log
+        lastLines: 300
         sampleInterval: 300
         enabled: false
     }

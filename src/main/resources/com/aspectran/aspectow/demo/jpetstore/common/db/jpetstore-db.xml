@@ -93,6 +93,7 @@
         <property name="plugins" type="array">
             <bean class="com.aspectran.aspectow.appmon.engine.support.mybatis.AppMonMyBatisInterceptor"/>
         </property>
+        <property name="queryMonitorEnabled" valueType="boolean">true</property>
     </bean>
 
     <bean id="sqlSessionTransactionTemplate" class="com.aspectran.mybatis.tx.SqlSessionTransactionTemplate"/>

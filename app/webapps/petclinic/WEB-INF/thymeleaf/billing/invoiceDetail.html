@@ -5,7 +5,7 @@
 <th:block th:fragment="content">
     <style>
         @media print {
-            nav.navbar, footer, .d-print-none, .xd-container > .row.mt-5 {
+            #masthead, nav.navbar, footer, .d-print-none, .xd-container > .row.mt-5 {
                 display: none !important;
             }
             .card {
@@ -49,7 +49,7 @@
         </div>
     </div>
 
-    <div class="row g-4">
+    <div class="row justify-content-center g-4">
         <!-- Printable Electronic Receipt -->
         <div th:class="${invoice.status.payable} ? 'col-lg-8' : 'col-12'">
             <div class="card shadow-sm mb-4">

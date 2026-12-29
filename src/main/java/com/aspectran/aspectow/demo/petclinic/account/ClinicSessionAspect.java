@@ -29,6 +29,8 @@ import org.jspecify.annotations.NonNull;
 
 import java.util.Map;
 
+import static com.aspectran.aspectow.demo.petclinic.account.ClinicSessionHolder.CLINIC_SESSION_KEY;
+
 /**
  * Global aspect that binds the current {@link ClinicSession} to view attributes
  * without creating an HTTP session for anonymous visitors, and translates
@@ -56,7 +58,7 @@ public class ClinicSessionAspect {
     public void bindSession(@NonNull Translet translet) {
         ClinicSession session = clinicSessionHolder.get(false);
         if (session != null && session.isAuthenticated()) {
-            translet.setAttribute("clinicSession", session);
+            translet.setAttribute(CLINIC_SESSION_KEY, session);
         }
     }
 

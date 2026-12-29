@@ -53,10 +53,10 @@ public class VetActivity {
 
     @Autowired
     public VetActivity(VetDao vetDao,
-                         VetService vetService,
-                         VetScheduleDao vetScheduleDao,
-                         ClinicSessionHolder clinicSessionHolder,
-                         DefaultValidator validator) {
+                       VetService vetService,
+                       VetScheduleDao vetScheduleDao,
+                       ClinicSessionHolder clinicSessionHolder,
+                       DefaultValidator validator) {
         this.vetDao = vetDao;
         this.vetService = vetService;
         this.vetScheduleDao = vetScheduleDao;

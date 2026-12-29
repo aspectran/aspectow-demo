@@ -50,9 +50,9 @@ public class OwnerActivity {
 
 	@Autowired
     public OwnerActivity(OwnerDao ownerDao,
-                           OwnerService ownerService,
-                           ClinicSessionHolder clinicSessionHolder,
-                           DefaultValidator validator) {
+                         OwnerService ownerService,
+                         ClinicSessionHolder clinicSessionHolder,
+                         DefaultValidator validator) {
         this.ownerDao = ownerDao;
         this.ownerService = ownerService;
         this.clinicSessionHolder = clinicSessionHolder;

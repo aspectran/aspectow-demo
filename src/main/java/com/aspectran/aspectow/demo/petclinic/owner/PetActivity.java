@@ -63,13 +63,13 @@ public class PetActivity {
 
 	@Autowired
     public PetActivity(OwnerDao ownerDao,
-                         OwnerService ownerService,
-                         VaccinationDao vaccinationDao,
-                         AppointmentDao appointmentDao,
-                         VisitDao visitDao,
-                         InvoiceDao invoiceDao,
-                         ClinicSessionHolder clinicSessionHolder,
-                         PetValidator validator) {
+                       OwnerService ownerService,
+                       VaccinationDao vaccinationDao,
+                       AppointmentDao appointmentDao,
+                       VisitDao visitDao,
+                       InvoiceDao invoiceDao,
+                       ClinicSessionHolder clinicSessionHolder,
+                       PetValidator validator) {
         this.ownerDao = ownerDao;
         this.ownerService = ownerService;
         this.vaccinationDao = vaccinationDao;

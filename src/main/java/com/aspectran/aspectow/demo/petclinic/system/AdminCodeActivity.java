@@ -61,10 +61,10 @@ public class AdminCodeActivity {
 
     @Autowired
     public AdminCodeActivity(OwnerDao ownerDao,
-                               VetDao vetDao,
-                               MedicalServiceDao medicalServiceDao,
-                               VetScheduleDao vetScheduleDao,
-                               ClinicSessionHolder clinicSessionHolder) {
+                             VetDao vetDao,
+                             MedicalServiceDao medicalServiceDao,
+                             VetScheduleDao vetScheduleDao,
+                             ClinicSessionHolder clinicSessionHolder) {
         this.ownerDao = ownerDao;
         this.vetDao = vetDao;
         this.medicalServiceDao = medicalServiceDao;
@@ -327,7 +327,7 @@ public class AdminCodeActivity {
         translet.redirect("/admin/codes", Map.of("tab", "schedules"));
     }
 
-    private static String normalizeTab(String tab) {
+    private static @NonNull String normalizeTab(String tab) {
         if ("types".equalsIgnoreCase(tab)) {
             return "types";
         }

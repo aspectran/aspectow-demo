@@ -20,7 +20,7 @@
 
 --%>
 <!-- Main Navigation Bar -->
-<nav class="navbar navbar-expand-lg navbar-dark py-md-2 py-lg-0 ps-md-3" role="navigation">
+<nav class="navbar navbar-expand-lg navbar-dark" role="navigation">
     <a class="navbar-brand mx-sm-auto ms-md-2" href="<aspectran:url value="/"/>">
         <img src="<aspectran:url value="/images/logo-topbar.gif"/>" alt="JPetStore">
     </a>
@@ -80,7 +80,7 @@
             </a>
         </div>
 
-        <div class="d-flex flex-wrap align-items-center gap-2 ms-auto">
+        <div class="d-flex flex-wrap align-items-center justify-content-end gap-2 ms-auto">
             <!-- Search Form -->
             <form class="d-flex m-0" role="search" action="<aspectran:url value="/catalog/searchProducts"/>">
                 <div class="input-group input-group-sm flex-nowrap jpetstore-search">

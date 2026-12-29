@@ -60,12 +60,12 @@ public class WelcomeActivity {
 
     @Autowired
     public WelcomeActivity(OwnerDao ownerDao,
-                             VetDao vetDao,
-                             MedicalServiceDao medicalServiceDao,
-                             AppointmentDao appointmentDao,
-                             VaccinationDao vaccinationDao,
-                             InvoiceDao invoiceDao,
-                             ClinicSessionHolder clinicSessionHolder) {
+                           VetDao vetDao,
+                           MedicalServiceDao medicalServiceDao,
+                           AppointmentDao appointmentDao,
+                           VaccinationDao vaccinationDao,
+                           InvoiceDao invoiceDao,
+                           ClinicSessionHolder clinicSessionHolder) {
         this.ownerDao = ownerDao;
         this.vetDao = vetDao;
         this.medicalServiceDao = medicalServiceDao;

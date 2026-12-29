@@ -15,6 +15,7 @@
  */
 package com.aspectran.aspectow.demo.petclinic.common.aspect;
 
+import com.aspectran.aspectow.demo.petclinic.account.ClinicAuthRequiredException;
 import com.aspectran.core.activity.Translet;
 import com.aspectran.core.component.bean.annotation.Aspect;
 import com.aspectran.core.component.bean.annotation.Bean;
@@ -35,6 +36,9 @@ public class ErrorFallbackAspect {
     @ExceptionThrown
     @Dispatch("error")
     public void fallback(@NonNull Translet translet) {
+        if (translet.getRaisedException() instanceof ClinicAuthRequiredException) {
+            return;
+        }
         logger.error("Raised exception", translet.getRaisedException());
         translet.getResponseAdapter().reset();
 

@@ -43,9 +43,6 @@ import java.util.List;
 
 /**
  * Simple JavaBean domain object representing a clinical visit (EMR).
- *
- * @author Ken Krebs
- * @author Dave Syer
  */
 @Entity
 @Table(name = "visits")

@@ -60,14 +60,14 @@ public class VisitActivity {
 
     @Autowired
     public VisitActivity(OwnerDao ownerDao,
-                           VisitDao visitDao,
-                           VisitService visitService,
-                           VetDao vetDao,
-                           MedicalServiceDao medicalServiceDao,
-                           AppointmentDao appointmentDao,
-                           InvoiceDao invoiceDao,
-                           ClinicSessionHolder clinicSessionHolder,
-                           DefaultValidator validator) {
+                         VisitDao visitDao,
+                         VisitService visitService,
+                         VetDao vetDao,
+                         MedicalServiceDao medicalServiceDao,
+                         AppointmentDao appointmentDao,
+                         InvoiceDao invoiceDao,
+                         ClinicSessionHolder clinicSessionHolder,
+                         DefaultValidator validator) {
         this.ownerDao = ownerDao;
         this.visitDao = visitDao;
         this.visitService = visitService;

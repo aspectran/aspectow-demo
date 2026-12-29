@@ -59,11 +59,11 @@ public class VaccinationActivity {
 
     @Autowired
     public VaccinationActivity(OwnerDao ownerDao,
-                                 VaccinationDao vaccinationDao,
-                                 MedicalServiceDao medicalServiceDao,
-                                 VetDao vetDao,
-                                 ClinicSessionHolder clinicSessionHolder,
-                                 DefaultValidator validator) {
+                               VaccinationDao vaccinationDao,
+                               MedicalServiceDao medicalServiceDao,
+                               VetDao vetDao,
+                               ClinicSessionHolder clinicSessionHolder,
+                               DefaultValidator validator) {
         this.ownerDao = ownerDao;
         this.vaccinationDao = vaccinationDao;
         this.medicalServiceDao = medicalServiceDao;

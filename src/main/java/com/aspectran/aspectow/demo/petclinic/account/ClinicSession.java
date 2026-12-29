@@ -15,6 +15,8 @@
  */
 package com.aspectran.aspectow.demo.petclinic.account;
 
+import org.jspecify.annotations.NonNull;
+
 import java.io.Serial;
 import java.io.Serializable;
 import java.util.Objects;
@@ -38,7 +40,7 @@ public class ClinicSession implements Serializable {
     private Integer vetId;
     private boolean authenticated;
 
-    public static ClinicSession fromUser(ClinicUser user) {
+    public static @NonNull ClinicSession fromUser(@NonNull ClinicUser user) {
         ClinicSession session = new ClinicSession();
         session.setUserId(user.getId());
         session.setUsername(user.getUsername());

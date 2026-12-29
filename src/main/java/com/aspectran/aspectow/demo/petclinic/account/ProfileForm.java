@@ -64,7 +64,7 @@ public class ProfileForm {
     }
 
     @NonNull
-    public static ProfileForm from(@NotNull ClinicUser user, Owner owner) {
+    public static ProfileForm from(@NotNull @NonNull ClinicUser user, Owner owner) {
         ProfileForm form = new ProfileForm();
         form.setDisplayName(user.getDisplayName());
         form.setEmail(user.getEmail());

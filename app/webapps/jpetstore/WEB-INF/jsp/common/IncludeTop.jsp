@@ -111,6 +111,10 @@
             </c:if>
 
             <c:if test="${user.authenticated}">
+                <a class="btn btn-secondary btn-sm" href="<aspectran:url value="/order/listOrders"/>">
+                    <i class="bi bi-receipt" aria-hidden="true"></i>
+                    <span>My Orders</span>
+                </a>
                 <div class="dropdown">
                     <button class="btn btn-outline-secondary btn-sm dropdown-toggle"
                             type="button" id="dropdownMenuButton" data-bs-toggle="dropdown" aria-expanded="false"
@@ -125,11 +129,6 @@
                             </li>
                             <li><hr class="dropdown-divider"/></li>
                         </c:if>
-                        <li>
-                            <a class="dropdown-item" href="<aspectran:url value="/order/listOrders"/>">
-                                <i class="bi bi-receipt me-2" aria-hidden="true"></i>My Orders
-                            </a>
-                        </li>
                         <li>
                             <a class="dropdown-item" href="<aspectran:url value="/account/editAccountForm"/>">
                                 <i class="bi bi-person-gear me-2" aria-hidden="true"></i>My Account

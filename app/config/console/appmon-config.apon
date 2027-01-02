@@ -93,7 +93,7 @@ app: {
         file: /logs/jpetstore.log
         lastLines: 300
         sampleInterval: 300
-        enabled: false
+        enabled: true
     }
     log: {
         id: access
@@ -101,7 +101,7 @@ app: {
         file: /logs/jpetstore-access.log
         lastLines: 100
         sampleInterval: 300
-        enabled: false
+        enabled: true
     }
 }
 app: {
@@ -159,7 +159,7 @@ app: {
         file: /logs/petclinic.log
         lastLines: 300
         sampleInterval: 300
-        enabled: false
+        enabled: true
     }
     log: {
         id: access
@@ -167,7 +167,7 @@ app: {
         file: /logs/petclinic-access.log
         lastLines: 100
         sampleInterval: 300
-        enabled: false
+        enabled: true
     }
 }
 app: {
@@ -211,7 +211,7 @@ app: {
         file: /logs/todos.log
         lastLines: 300
         sampleInterval: 300
-        enabled: false
+        enabled: true
     }
     log: {
         id: access
@@ -219,7 +219,7 @@ app: {
         file: /logs/todos-access.log
         lastLines: 100
         sampleInterval: 300
-        enabled: false
+        enabled: true
     }
 }
 app: {
@@ -243,7 +243,7 @@ app: {
         file: /logs/examples.log
         lastLines: 300
         sampleInterval: 300
-        enabled: false
+        enabled: true
     }
     log: {
         id: access
@@ -251,7 +251,7 @@ app: {
         file: /logs/examples-access.log
         lastLines: 100
         sampleInterval: 300
-        enabled: false
+        enabled: true
     }
 }
 app: {
@@ -274,7 +274,7 @@ app: {
         file: /logs/examples2.log
         lastLines: 300
         sampleInterval: 300
-        enabled: false
+        enabled: true
     }
     log: {
         id: access
@@ -282,7 +282,7 @@ app: {
         file: /logs/examples2-access.log
         lastLines: 100
         sampleInterval: 300
-        enabled: false
+        enabled: true
     }
 }
 app: {
@@ -331,7 +331,7 @@ app: {
         file: /logs/root.log
         lastLines: 300
         sampleInterval: 300
-        enabled: false
+        enabled: true
     }
     log: {
         id: access
@@ -339,6 +339,6 @@ app: {
         file: /logs/root-access.log
         lastLines: 100
         sampleInterval: 300
-        enabled: false
+        enabled: true
     }
 }

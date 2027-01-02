@@ -60,7 +60,7 @@ app: {
         file: /logs/jpetstore-access.log
         lastLines: 100
         sampleInterval: 300
-        enabled: false
+        enabled: true
     }
     log: {
         id: app
@@ -68,7 +68,7 @@ app: {
         file: /logs/jpetstore.log
         lastLines: 300
         sampleInterval: 300
-        enabled: false
+        enabled: true
     }
 }
 app: {
@@ -126,7 +126,7 @@ app: {
         file: /logs/petclinic-access.log
         lastLines: 100
         sampleInterval: 300
-        enabled: false
+        enabled: true
     }
     log: {
         id: app
@@ -134,7 +134,7 @@ app: {
         file: /logs/petclinic.log
         lastLines: 300
         sampleInterval: 300
-        enabled: false
+        enabled: true
     }
 }
 app: {
@@ -266,7 +266,7 @@ app: {
         file: /logs/root-access.log
         lastLines: 100
         sampleInterval: 300
-        enabled: false
+        enabled: true
     }
     log: {
         id: app
@@ -274,6 +274,6 @@ app: {
         file: /logs/root.log
         lastLines: 300
         sampleInterval: 300
-        enabled: false
+        enabled: true
     }
 }
